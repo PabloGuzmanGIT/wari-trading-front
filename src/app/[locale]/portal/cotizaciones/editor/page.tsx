@@ -1,12 +1,11 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FiAlertTriangle, FiArrowLeft, FiPlus, FiRefreshCw, FiTrash2 } from 'react-icons/fi';
+import { FiAlertTriangle, FiPlus, FiRefreshCw, FiTrash2 } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
-import { Field, apiErrorMessage, usePortalLocale, type PortalLocale } from '../../portal-shared';
+import { Field, PortalLoading, PortalShell, apiErrorMessage, usePortalLocale, type PortalLocale } from '../../portal-shared';
 import {
   ESTADO_LABEL, money, soles, toNum,
   type CatalogProduct, type Estado, type ItemResult, type Line, type Modalidad, type ProductCode,
@@ -105,9 +104,9 @@ function ItemEditor({
     onChange({ lineas: it.lineas.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
 
   return (
-    <article className="bg-white p-5 rounded-3xl border border-slate-100 shadow-md space-y-4">
+    <article className="p-card p-5 space-y-4">
       <header className="flex justify-between items-center gap-2">
-        <h3 className="font-bold text-slate-900">{es ? 'Ítem' : 'Item'} {index + 1}</h3>
+        <h3 className="font-bold text-wari-navy">{es ? 'Ítem' : 'Item'} {index + 1}</h3>
         {!readOnly && (
           <button type="button" onClick={onRemove} className="text-slate-400 hover:text-red-600 p-2 cursor-pointer" aria-label={es ? 'Quitar ítem' : 'Remove item'}>
             <FiTrash2 />
@@ -194,7 +193,7 @@ function ItemEditor({
       </fieldset>
 
       {!readOnly && it.producto !== 'otro' && (
-        <button type="button" onClick={onCalc} disabled={it.calculating} className={`w-full sm:w-auto justify-center text-sm py-3 cursor-pointer disabled:opacity-50 ${it.dirty ? 'btn-primary' : 'bg-white border border-slate-200 text-slate-700 font-bold rounded-full px-5 inline-flex items-center gap-1.5'}`}>
+        <button type="button" onClick={onCalc} disabled={it.calculating} className={`w-full sm:w-auto justify-center text-sm py-3 cursor-pointer disabled:opacity-50 ${it.dirty ? 'p-btn-primary' : 'p-btn-secondary'}`}>
           <FiRefreshCw /> {it.calculating ? '…' : it.result ? (es ? 'Recalcular' : 'Recalculate') : (es ? 'Calcular' : 'Calculate')}
         </button>
       )}
@@ -208,7 +207,7 @@ function ItemEditor({
 
       {/* Ficha de costos editable (solo admin) */}
       {isAdmin && (it.result || it.producto === 'otro') && (
-        <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 sm:p-4 space-y-3">
+        <div className="rounded-2xl bg-[#f7f9fb] border border-slate-200 p-3 sm:p-4 space-y-3">
           <div className="flex justify-between items-baseline">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{es ? 'Ficha de costos' : 'Cost sheet'}</p>
             {it.result?.kg_materia_prima != null && it.producto !== 'otro' && (
@@ -216,7 +215,7 @@ function ItemEditor({
             )}
           </div>
           {it.lineas.map((l, i) => (
-            <div key={i} className="grid grid-cols-[1fr_auto] gap-2 bg-white rounded-xl border border-slate-100 p-2.5">
+            <div key={i} className="grid grid-cols-[1fr_auto] gap-2 bg-white rounded-xl border border-slate-200 p-2.5">
               <input
                 value={l.concepto}
                 onChange={(e) => setLine(i, { concepto: e.target.value })}
@@ -244,7 +243,7 @@ function ItemEditor({
             <button
               type="button"
               onClick={() => onChange({ lineas: [...it.lineas, { key: 'manual', concepto: es ? 'Otro costo' : 'Other cost', cantidad: 1, unidad: 'u', costo_unitario: 0 }] })}
-              className="text-xs font-bold text-emerald-800 inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-wari-deep inline-flex items-center gap-1 cursor-pointer"
             >
               <FiPlus /> {es ? 'Agregar costo (flete, muestras, certificados…)' : 'Add cost (freight, samples, certificates…)'}
             </button>
@@ -260,8 +259,8 @@ function ItemEditor({
           </div>
           <div className="grid grid-cols-3 gap-2 text-sm">
             <div><p className="text-[11px] uppercase font-bold text-slate-400">{es ? 'Costo' : 'Cost'}</p><p className="font-bold">{soles(t.costo)}</p></div>
-            <div><p className="text-[11px] uppercase font-bold text-slate-400">{es ? 'Utilidad' : 'Profit'}</p><p className={`font-bold ${(t.precio ?? 0) - (t.costo ?? 0) < 0 ? 'text-red-600' : 'text-emerald-800'}`}>{soles((t.precio ?? 0) - (t.costo ?? 0))}</p></div>
-            <div><p className="text-[11px] uppercase font-bold text-slate-400">{es ? 'Precio' : 'Price'}</p><p className="font-extrabold text-slate-900">{soles(t.precio)}</p></div>
+            <div><p className="text-[11px] uppercase font-bold text-slate-400">{es ? 'Utilidad' : 'Profit'}</p><p className={`font-bold ${(t.precio ?? 0) - (t.costo ?? 0) < 0 ? 'text-red-600' : 'text-wari-deep'}`}>{soles((t.precio ?? 0) - (t.costo ?? 0))}</p></div>
+            <div><p className="text-[11px] uppercase font-bold text-slate-400">{es ? 'Precio' : 'Price'}</p><p className="font-extrabold text-wari-navy">{soles(t.precio)}</p></div>
           </div>
         </div>
       )}
@@ -274,7 +273,7 @@ function ItemEditor({
             {t.precio && unitsNum ? ` · ${soles(t.precio / unitsNum)}/${es ? 'u' : 'unit'}` : ''}
             {t.precio && kgNum ? ` · ${soles(t.precio / kgNum)}/kg` : ''}
           </p>
-          <p className="text-lg font-extrabold text-emerald-800">{soles(t.precio)}</p>
+          <p className="text-lg font-extrabold text-wari-deep">{soles(t.precio)}</p>
         </div>
       )}
     </article>
@@ -452,31 +451,29 @@ function QuoteEditor() {
   };
 
   if (isLoading || !token || !allowed || !ready) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500 italic">…</div>;
+    return <PortalLoading />;
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 sm:py-12 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Link href={`/${locale}/portal/cotizaciones`} className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold no-underline">
-          <FiArrowLeft /> {es ? 'Cotizaciones' : 'Quotes'}
-        </Link>
-
-        <div className="flex flex-wrap justify-between items-end gap-2">
-          <h1 className="text-2xl font-bold text-slate-900 leading-tight">{numero || (es ? 'Nueva cotización' : 'New quote')}</h1>
-          {isAdmin ? (
-            <select value={estado} onChange={(e) => setEstado(e.target.value as Estado)} className="form-input text-sm py-2 w-auto" aria-label={es ? 'Estado' : 'Status'}>
-              {(Object.keys(ESTADO_LABEL) as Estado[]).map((k) => <option key={k} value={k}>{ESTADO_LABEL[k][locale]}</option>)}
-            </select>
-          ) : (
-            <span className={`text-xs font-bold px-3 py-1 rounded-full border ${ESTADO_LABEL[estado].cls}`}>{ESTADO_LABEL[estado][locale]}</span>
-          )}
-        </div>
+    <PortalShell
+      eyebrow={es ? 'Cotización' : 'Quote'}
+      title={numero || (es ? 'Nueva cotización' : 'New quote')}
+      back={{ href: `/${locale}/portal/cotizaciones`, label: es ? 'Cotizaciones' : 'Quotes' }}
+      actions={
+        isAdmin ? (
+          <select value={estado} onChange={(e) => setEstado(e.target.value as Estado)} className="form-input text-sm py-2 w-auto" aria-label={es ? 'Estado' : 'Status'}>
+            {(Object.keys(ESTADO_LABEL) as Estado[]).map((k) => <option key={k} value={k}>{ESTADO_LABEL[k][locale]}</option>)}
+          </select>
+        ) : (
+          <span className={`text-xs font-bold px-3 py-1 rounded-full border ${ESTADO_LABEL[estado].cls}`}>{ESTADO_LABEL[estado][locale]}</span>
+        )
+      }
+    >
         {readOnly && <p className="text-xs text-slate-500">{es ? 'Solo el administrador puede modificar una cotización guardada.' : 'Only the administrator can change a saved quote.'}</p>}
 
         {/* Pedido del cliente pegado como referencia (manual) */}
         {(!readOnly || textoOrigen) && (
-          <details open={!quoteId || undefined} className="bg-white p-4 rounded-2xl border border-slate-100 text-sm">
+          <details open={!quoteId || undefined} className="p-card p-4 text-sm">
             <summary className="font-bold text-slate-700 cursor-pointer">
               {es ? 'Pedido del cliente (pega aquí el correo o mensaje)' : 'Client request (paste the email or message here)'}
             </summary>
@@ -492,7 +489,7 @@ function QuoteEditor() {
         )}
 
         {/* Cliente y condiciones */}
-        <section className="bg-white p-5 rounded-3xl border border-slate-100 shadow-md">
+        <section className="p-card p-5">
           <fieldset disabled={readOnly} className="grid sm:grid-cols-2 gap-3">
             <Field label={es ? 'Contacto' : 'Contact'}><input required value={cliente.nombre} onChange={(e) => setCliente({ ...cliente, nombre: e.target.value })} className="form-input text-base" /></Field>
             <Field label={es ? 'Empresa' : 'Company'}><input value={cliente.empresa} onChange={(e) => setCliente({ ...cliente, empresa: e.target.value })} className="form-input text-base" /></Field>
@@ -545,7 +542,7 @@ function QuoteEditor() {
         )}
 
         {/* Total */}
-        <section className="bg-slate-900 text-white p-5 rounded-3xl space-y-1 sticky bottom-4 shadow-xl">
+        <section className="bg-wari-navy text-white p-5 rounded-3xl space-y-1 sticky bottom-4 shadow-xl">
           <div className="flex justify-between items-baseline">
             <span className="text-sm text-slate-300">{es ? 'Total' : 'Total'}</span>
             <span className="text-2xl font-extrabold">{moneda === 'USD' ? money(totals.usd, 'USD') : soles(totals.pen)}</span>
@@ -559,7 +556,7 @@ function QuoteEditor() {
           )}
           {!readOnly && (
             <div className="flex gap-2 pt-3">
-              <button type="button" onClick={handleSave} disabled={saving} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold text-sm py-3 rounded-full cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={handleSave} disabled={saving} className="flex-1 p-btn-primary text-sm cursor-pointer disabled:opacity-50">
                 {saving ? '…' : quoteId ? (es ? 'Guardar cambios' : 'Save changes') : (es ? 'Guardar cotización' : 'Save quote')}
               </button>
               {isAdmin && quoteId && (
@@ -567,17 +564,16 @@ function QuoteEditor() {
               )}
             </div>
           )}
-          {msg && <p className={`text-sm font-semibold pt-1 ${msg.kind === 'ok' ? 'text-emerald-300' : 'text-red-300'}`}>{msg.text}</p>}
+          {msg && <p className={`text-sm font-semibold pt-1 ${msg.kind === 'ok' ? 'text-wari-lime' : 'text-red-300'}`}>{msg.text}</p>}
         </section>
 
-      </div>
-    </div>
+    </PortalShell>
   );
 }
 
 export default function QuoteEditorPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-slate-500 italic">…</div>}>
+    <Suspense fallback={<PortalLoading />}>
       <QuoteEditor />
     </Suspense>
   );

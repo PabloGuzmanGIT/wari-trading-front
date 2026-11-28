@@ -5,7 +5,9 @@
  * El portal existe en español e inglés; /ja/portal se muestra en inglés.
  */
 import React from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { FiArrowLeft } from 'react-icons/fi';
 import type { Role } from '@/context/AuthContext';
 
 export type PortalLocale = 'es' | 'en';
@@ -76,7 +78,7 @@ export function PrivacyConsent({
         required
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700"
+        className="mt-0.5 h-5 w-5 shrink-0 accent-[#559e32]"
       />
       <span>
         {locale === 'es' ? (
@@ -129,4 +131,60 @@ export function formatLima(iso: string | null | undefined, locale: PortalLocale)
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+
+/**
+ * Estructura común de las páginas del portal, con la cabecera azul del sitio
+ * (misma línea que /quote): antetítulo con línea lima, título y bajada; el
+ * contenido sube sobre la cabecera en tarjetas blancas.
+ */
+export function PortalShell({
+  eyebrow,
+  title,
+  subtitle,
+  back,
+  actions,
+  width = 'md',
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  subtitle?: React.ReactNode;
+  back?: { href: string; label: string };
+  actions?: React.ReactNode;
+  width?: 'sm' | 'md' | 'lg';
+  children: React.ReactNode;
+}) {
+  const max = { sm: 'max-w-md', md: 'max-w-3xl', lg: 'max-w-5xl' }[width];
+  return (
+    <div className="portal-scope flex flex-grow flex-col bg-[#f7f9fb]">
+      <section className="bg-wari-navy text-white">
+        <div className={`mx-auto ${max} px-4 pb-24 pt-8 sm:px-6 sm:pb-28 sm:pt-10`}>
+          {back && (
+            <Link href={back.href} className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 no-underline hover:text-white">
+              <FiArrowLeft /> {back.label}
+            </Link>
+          )}
+          {eyebrow && (
+            <p className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.24em] text-white/90">
+              {eyebrow}
+              <span className="h-px w-14 bg-wari-lime" aria-hidden="true" />
+            </p>
+          )}
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+            <h1 className="font-body! text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+            {actions}
+          </div>
+          {subtitle && <div className="mt-2 max-w-2xl text-sm text-white/80 sm:text-base">{subtitle}</div>}
+        </div>
+      </section>
+      <div className={`relative z-10 mx-auto -mt-16 w-full ${max} space-y-6 px-4 pb-16 sm:-mt-20 sm:px-6`}>{children}</div>
+    </div>
+  );
+}
+
+/** Pantalla de carga con el mismo fondo del portal. */
+export function PortalLoading() {
+  return <div className="portal-scope flex min-h-[50vh] flex-grow items-center justify-center bg-[#f7f9fb] text-sm italic text-slate-500">…</div>;
 }

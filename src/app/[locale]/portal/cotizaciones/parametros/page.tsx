@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FiArrowLeft } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
-import { Field, apiErrorMessage, formatLima, usePortalLocale, type PortalLocale } from '../../portal-shared';
+import { Field, PortalLoading, PortalShell, apiErrorMessage, formatLima, usePortalLocale, type PortalLocale } from '../../portal-shared';
 import { toNum } from '../quote-types';
 
 type Code = 'cafe_tostado' | 'pasta_cacao' | 'chocolate';
@@ -81,10 +79,10 @@ function ProductParams({ code, block, token, locale, onSaved }: { code: Code; bl
   };
 
   return (
-    <form onSubmit={save} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-md space-y-4">
+    <form onSubmit={save} className="p-card p-5 space-y-4">
       <header>
-        <h2 className="font-bold text-slate-900 text-lg">{String(block.valores[es ? 'nombre_es' : 'nombre_en'])}</h2>
-        <p className={`text-xs font-semibold ${block.personalizado ? 'text-emerald-700' : 'text-amber-700'}`}>
+        <h2 className="font-bold text-wari-navy text-lg">{String(block.valores[es ? 'nombre_es' : 'nombre_en'])}</h2>
+        <p className={`text-xs font-semibold ${block.personalizado ? 'text-wari-deep' : 'text-amber-700'}`}>
           {block.personalizado
             ? `${es ? 'Ajustado por' : 'Adjusted by'} ${block.actualizado_por} · ${formatLima(block.actualizado_at, locale)}`
             : es ? 'Valores iniciales de referencia: reemplázalos con tus costos reales.' : 'Initial reference values: replace them with your real costs.'}
@@ -109,10 +107,10 @@ function ProductParams({ code, block, token, locale, onSaved }: { code: Code; bl
           </div>
         </div>
       )}
-      <button type="submit" disabled={saving} className="btn-primary w-full sm:w-auto justify-center text-sm py-3 cursor-pointer disabled:opacity-50">
+      <button type="submit" disabled={saving} className="p-btn-primary w-full sm:w-auto justify-center text-sm py-3 cursor-pointer disabled:opacity-50">
         {saving ? '…' : es ? 'Guardar' : 'Save'}
       </button>
-      {msg && <p className={`text-sm font-semibold ${msg.kind === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
+      {msg && <p className={`text-sm font-semibold ${msg.kind === 'ok' ? 'text-wari-deep' : 'text-red-600'}`}>{msg.text}</p>}
     </form>
   );
 }
@@ -140,26 +138,20 @@ export default function CostParamsPage() {
   }, [load]);
 
   if (isLoading || !token || !isAdmin) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500 italic">…</div>;
+    return <PortalLoading />;
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 sm:py-12 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Link href={`/${locale}/portal/cotizaciones`} className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold no-underline">
-          <FiArrowLeft /> {es ? 'Cotizaciones' : 'Quotes'}
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 leading-tight">{es ? 'Costos y recetas' : 'Costs & recipes'}</h1>
-          <p className="text-sm text-slate-500">
-            {es ? 'Valores por defecto del cotizador. En cada cotización igual puedes cambiar cualquier línea.' : 'Quote defaults. You can still change any line on each quote.'}
-          </p>
-        </div>
+    <PortalShell
+      eyebrow={es ? 'Cotizador' : 'Quote builder'}
+      title={es ? 'Costos y recetas' : 'Costs & recipes'}
+      subtitle={es ? 'Valores por defecto del cotizador. En cada cotización igual puedes cambiar cualquier línea.' : 'Quote defaults. You can still change any line on each quote.'}
+      back={{ href: `/${locale}/portal/cotizaciones`, label: es ? 'Cotizaciones' : 'Quotes' }}
+    >
         {!data && <p className="text-sm text-slate-500 italic">{es ? 'Cargando...' : 'Loading...'}</p>}
         {data && (Object.keys(data) as Code[]).map((code) => (
           <ProductParams key={code} code={code} block={data[code]} token={token} locale={locale} onSaved={load} />
         ))}
-      </div>
-    </div>
+    </PortalShell>
   );
 }

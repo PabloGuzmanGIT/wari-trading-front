@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
 import { Field, PrivacyConsent, apiErrorMessage, roleLabel, usePortalLocale } from '../portal-shared';
+import { PortalShell } from '../portal-shared';
 
 interface InvitationInfo {
   email: string;
@@ -85,7 +86,7 @@ function AcceptInvitation() {
     return (
       <div className="text-center space-y-4">
         <p className="text-sm text-slate-600">{shownError}</p>
-        <Link href={`/${locale}/portal`} className="btn-primary inline-flex justify-center text-sm no-underline">
+        <Link href={`/${locale}/portal`} className="p-btn-primary inline-flex justify-center text-sm no-underline">
           {es ? 'Ir al inicio de sesión' : 'Go to sign in'}
         </Link>
       </div>
@@ -98,10 +99,10 @@ function AcceptInvitation() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-sm">
+      <div className="p-panel p-4 text-sm">
         <p className="text-slate-700">
           {es ? 'Te invitaron como' : 'You were invited as'}{' '}
-          <strong className="text-emerald-800">{roleLabel(info.role, locale)}</strong>
+          <strong className="text-wari-deep">{roleLabel(info.role, locale)}</strong>
         </p>
         <p className="text-slate-500 text-xs mt-1 break-all">{info.email}</p>
       </div>
@@ -120,7 +121,7 @@ function AcceptInvitation() {
 
       <PrivacyConsent checked={consent} onChange={setConsent} locale={locale} />
 
-      <button type="submit" disabled={submitting || !consent} className="btn-primary w-full justify-center text-base py-3 cursor-pointer disabled:opacity-50">
+      <button type="submit" disabled={submitting || !consent} className="p-btn-primary w-full justify-center text-base py-3 cursor-pointer disabled:opacity-50">
         {submitting ? (es ? 'Activando...' : 'Activating...') : (es ? 'Activar mi cuenta' : 'Activate my account')}
       </button>
 
@@ -132,15 +133,17 @@ function AcceptInvitation() {
 export default function InvitePage() {
   const locale = usePortalLocale();
   return (
-    <div className="min-h-screen bg-slate-50 py-10 sm:py-16 px-4">
-      <div className="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-xl">
-        <h1 className="text-2xl font-bold text-slate-900 mb-6 leading-tight">
-          {locale === 'es' ? 'Activa tu cuenta' : 'Activate your account'}
-        </h1>
+    <PortalShell
+      width="sm"
+      eyebrow={locale === 'es' ? 'Equipo Wari' : 'Wari team'}
+      title={locale === 'es' ? 'Activa tu cuenta' : 'Activate your account'}
+      back={{ href: `/${locale}/portal`, label: locale === 'es' ? 'Ir al inicio de sesión' : 'Go to sign in' }}
+    >
+      <div className="p-card p-6 sm:p-8">
         <Suspense fallback={<p className="text-center text-sm text-slate-500 italic">…</p>}>
           <AcceptInvitation />
         </Suspense>
       </div>
-    </div>
+    </PortalShell>
   );
 }

@@ -66,6 +66,6 @@ export const toNum = (s: string): number | null => {
 export const ESTADO_LABEL: Record<Estado, { es: string; en: string; cls: string }> = {
   borrador: { es: 'Borrador', en: 'Draft', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
   enviada: { es: 'Enviada', en: 'Sent', cls: 'bg-sky-50 text-sky-800 border-sky-200' },
-  aceptada: { es: 'Aceptada', en: 'Accepted', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  aceptada: { es: 'Aceptada', en: 'Accepted', cls: 'bg-[#f1f7ec] text-wari-deep border-wari-green/30' },
   rechazada: { es: 'Rechazada', en: 'Rejected', cls: 'bg-red-50 text-red-700 border-red-200' },
 };

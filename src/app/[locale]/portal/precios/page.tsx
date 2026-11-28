@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FiArrowLeft, FiAlertTriangle, FiCheckCircle, FiClock } from 'react-icons/fi';
+import { FiAlertTriangle, FiCheckCircle, FiClock } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
 import { Field, apiErrorMessage, formatLima, usePortalLocale, type PortalLocale } from '../portal-shared';
+import { PortalLoading, PortalShell } from '../portal-shared';
 
 type Code = 'cafe_pergamino' | 'cacao_conv' | 'cacao_fino';
 
@@ -62,7 +62,7 @@ const num = (s: string): number | null => {
 const str = (v: number | null | undefined) => (v == null ? '' : String(v));
 
 const MARGIN_STYLE: Record<Margin['estado'], string> = {
-  ok: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  ok: 'bg-[#f1f7ec] text-wari-deep border-wari-green/30',
   bajo: 'bg-amber-50 text-amber-800 border-amber-200',
   alarma: 'bg-red-50 text-red-700 border-red-200',
 };
@@ -162,12 +162,12 @@ function ProductForm({ p, token, locale, onSaved }: { p: AdminProduct; token: st
   const overMax = calc?.compra_max_skg != null && num(publicar) != null && num(publicar)! > calc.compra_max_skg;
 
   return (
-    <article className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-md space-y-4">
+    <article className="p-card p-5 sm:p-6 space-y-4">
       <header className="flex flex-wrap justify-between items-start gap-2">
         <div>
-          <h2 className="font-bold text-slate-900 text-lg leading-tight">{es ? p.nombre_es : p.nombre_en}</h2>
+          <h2 className="font-bold text-wari-navy text-lg leading-tight">{es ? p.nombre_es : p.nombre_en}</h2>
           {p.publicado ? (
-            <p className="text-xs text-emerald-700 font-semibold flex items-center gap-1 mt-0.5">
+            <p className="text-xs text-wari-deep font-semibold flex items-center gap-1 mt-0.5">
               <FiCheckCircle /> {es ? 'Publicado hoy' : 'Published today'} · {soles(p.compra_publicada_skg)}/kg · {formatLima(p.actualizado_at, locale)}
             </p>
           ) : (
@@ -177,7 +177,7 @@ function ProductForm({ p, token, locale, onSaved }: { p: AdminProduct; token: st
           )}
         </div>
         {p.anterior && !p.entrada && (
-          <button type="button" onClick={useYesterday} className="text-xs font-bold text-slate-600 border border-slate-200 rounded-full px-3 py-2 cursor-pointer">
+          <button type="button" onClick={useYesterday} className="p-btn-secondary text-xs py-2">
             {es ? `Cargar valores del ${p.anterior.fecha}` : `Load values from ${p.anterior.fecha}`}
           </button>
         )}
@@ -205,7 +205,7 @@ function ProductForm({ p, token, locale, onSaved }: { p: AdminProduct; token: st
         </div>
 
         {calc && (
-          <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-sm space-y-2">
+          <div className="rounded-2xl bg-[#f7f9fb] border border-slate-200 p-4 text-sm space-y-2">
             <div className="flex justify-between"><span className="text-slate-500">{es ? 'Paridad (bolsa)' : 'Parity (futures)'}</span><span className="font-semibold">{soles(calc.paridad_skg)}</span></div>
             <div className="flex justify-between">
               <span className="text-slate-500">{es ? 'Base de venta' : 'Sale basis'} {calc.base_venta_origen && <em className="not-italic text-[11px]">({calc.base_venta_origen === 'paridad' ? (es ? 'paridad' : 'parity') : (es ? 'venta exportador' : 'exporter bid')})</em>}</span>
@@ -213,8 +213,8 @@ function ProductForm({ p, token, locale, onSaved }: { p: AdminProduct; token: st
             </div>
             <div className="flex justify-between"><span className="text-slate-500">− {es ? 'costos' : 'costs'} − {es ? 'margen' : 'margin'}</span><span>{soles(calc.costos_skg)} · {soles(calc.margen_objetivo_skg)}</span></div>
             <div className="flex justify-between text-base pt-2 border-t border-slate-200">
-              <span className="font-bold text-slate-900">{es ? 'Máximo de compra' : 'Max purchase price'}</span>
-              <span className="font-extrabold text-emerald-800">{soles(calc.compra_max_skg)}/kg</span>
+              <span className="font-bold text-wari-navy">{es ? 'Máximo de compra' : 'Max purchase price'}</span>
+              <span className="font-extrabold text-wari-deep">{soles(calc.compra_max_skg)}/kg</span>
             </div>
             {calc.margen_zona && (
               <div className="pt-2 space-y-1">
@@ -237,14 +237,14 @@ function ProductForm({ p, token, locale, onSaved }: { p: AdminProduct; token: st
           <Field label={es ? 'Precio a publicar para el equipo' : 'Price to publish for the team'} hint={es ? 'Vacío = máximo calculado.' : 'Empty = calculated max.'}>
             <input inputMode="decimal" value={publicar} onChange={(e) => setPublicar(e.target.value)} className="form-input text-base" placeholder={calc?.compra_max_skg != null ? calc.compra_max_skg.toFixed(2) : ''} />
           </Field>
-          <button type="submit" disabled={saving} className="btn-primary justify-center text-sm py-3 cursor-pointer disabled:opacity-50">
+          <button type="submit" disabled={saving} className="p-btn-primary justify-center text-sm py-3 cursor-pointer disabled:opacity-50">
             {saving ? '…' : p.publicado ? (es ? 'Actualizar' : 'Update') : (es ? 'Publicar' : 'Publish')}
           </button>
         </div>
         {overMax && (
           <p className="text-xs text-amber-700 font-semibold">{es ? 'Ojo: vas a publicar por encima del máximo calculado.' : 'Note: you are publishing above the calculated max.'}</p>
         )}
-        {msg && <p className={`text-sm font-semibold ${msg.kind === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
+        {msg && <p className={`text-sm font-semibold ${msg.kind === 'ok' ? 'text-wari-deep' : 'text-red-600'}`}>{msg.text}</p>}
       </form>
     </article>
   );
@@ -281,8 +281,8 @@ function PurchaseCalculator({ products, token, locale }: { products: AdminProduc
   };
 
   return (
-    <section className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-md">
-      <h2 className="font-bold text-slate-900 text-lg mb-1">{es ? 'Calculadora de compra' : 'Purchase calculator'}</h2>
+    <section className="p-card p-5 sm:p-6">
+      <h2 className="font-bold text-wari-navy text-lg mb-1">{es ? 'Calculadora de compra' : 'Purchase calculator'}</h2>
       <p className="text-xs text-slate-500 mb-4">
         {es ? '¿Cuánto gano si compro a este precio? Usa el precio del día publicado hoy.' : 'What do I earn if I buy at this price? Uses today’s published price.'}
       </p>
@@ -303,15 +303,15 @@ function PurchaseCalculator({ products, token, locale }: { products: AdminProduc
               <input inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} className="form-input text-base" />
             </Field>
           </div>
-          <button type="submit" className="btn-primary w-full sm:w-auto justify-center text-sm py-3 cursor-pointer">{es ? 'Calcular' : 'Calculate'}</button>
+          <button type="submit" className="p-btn-primary w-full sm:w-auto justify-center text-sm py-3 cursor-pointer">{es ? 'Calcular' : 'Calculate'}</button>
           {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
           {result?.margen && (
-            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-sm space-y-2">
+            <div className="rounded-2xl bg-[#f7f9fb] border border-slate-200 p-4 text-sm space-y-2">
               <MarginBadge m={result.margen} locale={locale} />
               {result.margen.total_s != null && (
                 <div className="grid grid-cols-2 gap-2 pt-2">
-                  <div><p className="text-[11px] text-slate-500 uppercase font-bold">{es ? 'Ganancia proyectada' : 'Projected profit'}</p><p className="font-extrabold text-slate-900">{soles(result.margen.total_s)}</p></div>
-                  <div><p className="text-[11px] text-slate-500 uppercase font-bold">{es ? 'Capital que se usa' : 'Capital used'}</p><p className="font-extrabold text-slate-900">{soles(result.margen.capital_s)}</p></div>
+                  <div><p className="text-[11px] text-slate-500 uppercase font-bold">{es ? 'Ganancia proyectada' : 'Projected profit'}</p><p className="font-extrabold text-wari-navy">{soles(result.margen.total_s)}</p></div>
+                  <div><p className="text-[11px] text-slate-500 uppercase font-bold">{es ? 'Capital que se usa' : 'Capital used'}</p><p className="font-extrabold text-wari-navy">{soles(result.margen.capital_s)}</p></div>
                 </div>
               )}
               {result.sobre_maximo && (
@@ -365,7 +365,7 @@ export default function PreciosPage() {
   }, [load]);
 
   if (isLoading || !token || !allowed) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500 italic">…</div>;
+    return <PortalLoading />;
   }
 
   const fechaLabel = fecha
@@ -373,16 +373,12 @@ export default function PreciosPage() {
     : '';
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 sm:py-12 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Link href={`/${locale}/portal`} className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold no-underline">
-          <FiArrowLeft /> {es ? 'Volver al portal' : 'Back to portal'}
-        </Link>
-
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 leading-tight">{es ? 'Precio del día' : 'Today’s price'}</h1>
-          <p className="text-sm text-slate-500 capitalize">{fechaLabel}</p>
-        </div>
+    <PortalShell
+      eyebrow={es ? 'Precio del día' : 'Today\u2019s price'}
+      title={es ? 'Precio de compra' : 'Purchase price'}
+      subtitle={<span className="capitalize">{fechaLabel}</span>}
+      back={{ href: `/${locale}/portal`, label: es ? 'Volver al portal' : 'Back to portal' }}
+    >
 
         {!loaded && <p className="text-sm text-slate-500 italic">{es ? 'Cargando...' : 'Loading...'}</p>}
 
@@ -390,16 +386,16 @@ export default function PreciosPage() {
         {!isAdmin && loaded && (
           <div className="space-y-3">
             {teamItems.map((p) => (
-              <article key={p.producto} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-md flex justify-between items-center gap-4">
+              <article key={p.producto} className="p-card p-5 flex justify-between items-center gap-4">
                 <div>
-                  <p className="font-bold text-slate-900">{es ? p.nombre_es : p.nombre_en}</p>
+                  <p className="font-bold text-wari-navy">{es ? p.nombre_es : p.nombre_en}</p>
                   <p className="text-xs text-slate-500">
                     {p.publicado ? `${es ? 'Actualizado' : 'Updated'} ${formatLima(p.actualizado_at, locale)}` : (es ? 'Aún no publicado hoy. No uses el precio de ayer.' : 'Not published today yet. Do not use yesterday’s price.')}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] uppercase font-bold text-slate-400">{es ? 'Máx. compra' : 'Max buy'}</p>
-                  <p className={`text-2xl font-extrabold ${p.publicado ? 'text-emerald-800' : 'text-slate-300'}`}>{p.publicado ? soles(p.compra_max_skg) : '—'}</p>
+                  <p className={`text-2xl font-extrabold ${p.publicado ? 'text-wari-deep' : 'text-slate-300'}`}>{p.publicado ? soles(p.compra_max_skg) : '—'}</p>
                   <p className="text-[11px] text-slate-400">/kg</p>
                 </div>
               </article>
@@ -421,7 +417,6 @@ export default function PreciosPage() {
             <PurchaseCalculator products={adminItems} token={token} locale={locale} />
           </>
         )}
-      </div>
-    </div>
+    </PortalShell>
   );
 }

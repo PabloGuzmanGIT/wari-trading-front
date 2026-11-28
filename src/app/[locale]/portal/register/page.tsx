@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FiArrowLeft, FiCheck } from 'react-icons/fi';
+import { FiCheck } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
 import { Field, PrivacyConsent, apiErrorMessage, usePortalLocale } from '../portal-shared';
+import { PortalShell } from '../portal-shared';
 
 type Profile = 'socio' | 'volumen' | 'final';
 
@@ -84,20 +84,14 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 sm:py-16 px-4">
-      <div className="max-w-md mx-auto">
-        <Link
-          href={`/${locale}/portal`}
-          className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold mb-6 no-underline"
-        >
-          <FiArrowLeft />
-          {es ? 'Ya tengo cuenta' : 'I already have an account'}
-        </Link>
-
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-xl">
-          <h1 className="text-2xl font-bold text-slate-900 mb-1 leading-tight">
-            {es ? 'Crear cuenta' : 'Create account'}
-          </h1>
+    <PortalShell
+      width="sm"
+      eyebrow={es ? 'Portal Wari' : 'Wari portal'}
+      title={es ? 'Crear cuenta' : 'Create account'}
+      subtitle={es ? 'Para productores y compradores. Tu cuenta queda activa al instante.' : 'For producers and buyers. Your account is active right away.'}
+      back={{ href: `/${locale}/portal`, label: es ? 'Ya tengo cuenta' : 'I already have an account' }}
+    >
+        <div className="p-card p-6 sm:p-8">
           <p className="text-sm text-slate-500 mb-6">
             {es ? '¿Cómo quieres trabajar con nosotros?' : 'How would you like to work with us?'}
           </p>
@@ -115,18 +109,18 @@ export default function RegisterPage() {
                   aria-checked={active}
                   onClick={() => setProfile(p)}
                   className={`w-full text-left p-4 rounded-2xl border-2 transition-colors cursor-pointer flex items-start gap-3 ${
-                    active ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-300'
+                    active ? 'border-wari-green bg-[#f1f7ec]' : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
                   <span
                     className={`mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
-                      active ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'
+                      active ? 'border-wari-green bg-wari-green text-white' : 'border-slate-300'
                     }`}
                   >
                     {active && <FiCheck size={12} />}
                   </span>
                   <span>
-                    <span className="block font-bold text-slate-900 text-sm">{title}</span>
+                    <span className="block font-bold text-wari-navy text-sm">{title}</span>
                     <span className="block text-xs text-slate-500 mt-0.5">{desc}</span>
                   </span>
                 </button>
@@ -173,7 +167,7 @@ export default function RegisterPage() {
 
               <PrivacyConsent checked={consent} onChange={setConsent} locale={locale} />
 
-              <button type="submit" disabled={submitting || !consent} className="btn-primary w-full justify-center text-base py-3 cursor-pointer disabled:opacity-50">
+              <button type="submit" disabled={submitting || !consent} className="p-btn-primary w-full justify-center text-base py-3 cursor-pointer disabled:opacity-50">
                 {submitting ? (es ? 'Creando cuenta...' : 'Creating account...') : (es ? 'Crear cuenta' : 'Create account')}
               </button>
 
@@ -181,7 +175,6 @@ export default function RegisterPage() {
             </form>
           )}
         </div>
-      </div>
-    </div>
+    </PortalShell>
   );
 }

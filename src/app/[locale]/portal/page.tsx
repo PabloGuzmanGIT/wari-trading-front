@@ -6,11 +6,11 @@ import { useParams } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { useAuth } from '@/context/AuthContext';
 import {
-  FiArrowLeft, FiUser, FiMail, FiPlus, FiLogOut, FiCheckCircle,
+  FiUser, FiMail, FiPlus, FiLogOut, FiCheckCircle,
   FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity
 } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
-import { roleLabel } from './portal-shared';
+import { PortalLoading, PortalShell, roleLabel } from './portal-shared';
 
 export default function PortalPage() {
   const params = useParams();
@@ -229,36 +229,32 @@ export default function PortalPage() {
 
   if (isLoading) {
     return (
-      <div className="section-padding bg-slate-50 flex-grow min-h-screen flex items-center justify-center">
-        <p className="text-slate-500 text-sm italic">{locale === 'es' ? 'Cargando portal...' : 'Loading portal...'}</p>
-      </div>
+      <PortalLoading />
     );
   }
 
   return (
-    <div className="section-padding bg-slate-50 flex-grow min-h-screen p-8">
-      <div className="container max-w-5xl">
-
-        {/* Back Link */}
-        <Link
-          href={`/${locale}`}
-          className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold mb-8 cursor-pointer no-underline"
-        >
-          <FiArrowLeft />
-          {locale === 'es' ? 'Volver a Inicio' : 'Back Home'}
-        </Link>
+    <PortalShell
+      width={token ? 'lg' : 'sm'}
+      eyebrow={token ? (locale === 'es' ? 'Portal Wari · sesión activa' : 'Wari portal · signed in') : (locale === 'es' ? 'Portal Wari' : 'Wari portal')}
+      title={token ? `${t.portal.welcome} ${(locale === 'es' ? user?.name : user?.name_en) ?? ''}` : t.portal.loginTitle}
+      subtitle={token
+        ? <span className="inline-flex items-center gap-1.5"><FiUser size={14} /> {user ? roleLabel(user.role, locale, user.buyer_type) : ''}</span>
+        : t.portal.subtitle}
+      back={{ href: `/${locale}`, label: locale === 'es' ? 'Volver a inicio' : 'Back home' }}
+      actions={token ? (
+        <button onClick={logout} className="inline-flex items-center gap-1.5 rounded-lg border border-white/40 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer">
+          <FiLogOut /> {t.portal.logoutBtn}
+        </button>
+      ) : undefined}
+    >
 
         {/* 1. VISTA DE INICIO DE SESIÓN */}
         {!token ? (
-          <div className="max-w-md mx-auto">
+          <div>
 
             {/* Formulario */}
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-xl min-w-0">
-              <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-slate-900 mb-2 leading-tight">{t.portal.loginTitle}</h1>
-                <p className="text-xs text-slate-500">{t.portal.subtitle}</p>
-              </div>
-
+            <div className="p-card p-6 sm:p-8 min-w-0">
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -290,7 +286,7 @@ export default function PortalPage() {
                 <button
                   type="submit"
                   disabled={loginSubmitting}
-                  className="btn-primary w-full justify-center text-sm cursor-pointer mt-2"
+                  className="p-btn-primary w-full justify-center text-sm cursor-pointer mt-2"
                 >
                   {loginSubmitting ? (locale === 'es' ? 'Cargando...' : 'Loading...') : t.portal.loginBtn}
                 </button>
@@ -302,13 +298,13 @@ export default function PortalPage() {
                 )}
               </form>
 
-              <div className="mt-6 pt-6 border-t border-slate-100 text-center">
+              <div className="mt-6 pt-6 border-t border-slate-200 text-center">
                 <p className="text-sm text-slate-600 mb-3">
                   {locale === 'es' ? '¿Eres productor o comprador y aún no tienes cuenta?' : 'Producer or buyer without an account?'}
                 </p>
                 <Link
                   href={`/${locale}/portal/register`}
-                  className="inline-flex justify-center w-full text-sm font-bold px-4 py-3 rounded-full border-2 border-emerald-700 text-emerald-800 hover:bg-emerald-50 no-underline"
+                  className="inline-flex justify-center w-full text-sm font-bold px-4 py-3 rounded-lg border border-wari-navy/30 text-wari-navy hover:border-wari-navy no-underline"
                 >
                   {locale === 'es' ? 'Crear cuenta' : 'Create account'}
                 </Link>
@@ -324,43 +320,19 @@ export default function PortalPage() {
           // 2. VISTA DE DASHBOARD OPERATIVO AUTENTICADO
           <div className="space-y-8">
 
-            {/* Header de Sesión */}
-            <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <span className="text-[10px] uppercase font-extrabold tracking-widest text-slate-400">
-                  {locale === 'es' ? 'Sesión Activa' : 'Active Session'}
-                </span>
-                <h1 className="text-xl font-bold text-slate-900 mt-0.5 leading-tight">
-                  {t.portal.welcome} {locale === 'es' ? user?.name : user?.name_en}
-                </h1>
-                <div className="flex gap-2 items-center text-xs font-bold text-emerald-700 mt-1">
-                  <FiUser size={12} />
-                  <span>{locale === 'es' ? 'Rol' : 'Role'}: {user ? roleLabel(user.role, locale, user.buyer_type) : ''}</span>
-                </div>
-              </div>
-
-              <button
-                onClick={logout}
-                className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <FiLogOut />
-                {t.portal.logoutBtn}
-              </button>
-            </div>
-
             {/* Accesos rápidos del admin */}
             {user?.role === 'admin' && (
               <div className="flex flex-wrap gap-3">
-                <Link href={`/${locale}/portal/users`} className="btn-primary text-sm no-underline">
+                <Link href={`/${locale}/portal/users`} className="p-btn-primary text-sm no-underline">
                   <FiUser /> {locale === 'es' ? 'Usuarios y accesos' : 'Users & access'}
                 </Link>
-                <Link href={`/${locale}/portal/cotizaciones`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
+                <Link href={`/${locale}/portal/cotizaciones`} className="p-btn-secondary text-sm">
                   <FiPackage /> {locale === 'es' ? 'Cotizaciones' : 'Quotes'}
                 </Link>
-                <Link href={`/${locale}/portal/precios`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
+                <Link href={`/${locale}/portal/precios`} className="p-btn-secondary text-sm">
                   <FiDatabase /> {locale === 'es' ? 'Precio del día' : 'Today\u2019s price'}
                 </Link>
-                <Link href={`/${locale}/dashboard`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
+                <Link href={`/${locale}/dashboard`} className="p-btn-secondary text-sm">
                   <FiActivity /> {locale === 'es' ? 'Dashboard de control' : 'Control dashboard'}
                 </Link>
               </div>
@@ -368,19 +340,19 @@ export default function PortalPage() {
 
             {/* Colaborador y almacén: sus módulos llegan en las próximas etapas */}
             {(user?.role === 'colaborador' || user?.role === 'almacen') && Array.isArray(portalData?.modules) && (
-              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-md">
-                <h2 className="font-bold text-slate-900 mb-1">{locale === 'es' ? 'Tus módulos' : 'Your modules'}</h2>
+              <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <h2 className="font-bold text-wari-navy mb-1">{locale === 'es' ? 'Tus módulos' : 'Your modules'}</h2>
                 <p className="text-xs text-slate-500 mb-4">
                   {locale === 'es' ? 'Se irán activando en las próximas semanas.' : 'They will be enabled over the coming weeks.'}
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid [&>*]:min-w-0 grid-cols-2 sm:grid-cols-3 gap-3">
                   {user?.role === 'colaborador' && (
-                    <Link href={`/${locale}/portal/precios`} className="rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 no-underline">
+                    <Link href={`/${locale}/portal/precios`} className="rounded-2xl border-2 border-wari-green bg-[#f1f7ec] p-4 text-sm font-bold text-wari-deep no-underline">
                       {locale === 'es' ? 'Precio máximo de compra (hoy)' : 'Max purchase price (today)'}
                     </Link>
                   )}
                   {user?.role === 'colaborador' && (
-                    <Link href={`/${locale}/portal/cotizaciones`} className="rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 no-underline">
+                    <Link href={`/${locale}/portal/cotizaciones`} className="rounded-2xl border-2 border-wari-green bg-[#f1f7ec] p-4 text-sm font-bold text-wari-deep no-underline">
                       {locale === 'es' ? 'Cotizaciones' : 'Quotes'}
                     </Link>
                   )}
@@ -412,10 +384,10 @@ export default function PortalPage() {
 
                 {/* 2.1 DASHBOARD ROL: ADMINISTRADOR */}
                 {user?.role === 'admin' && (
-                  <div className="grid md:grid-cols-12 gap-8">
+                  <div className="grid [&>*]:min-w-0 md:grid-cols-12 gap-8">
 
                     {/* Banner de acceso al Dashboard Financiero */}
-                    <div className="md:col-span-12 bg-gradient-to-r from-emerald-600 to-cyan-600 p-6 md:p-8 rounded-3xl text-white shadow-lg flex flex-col md:flex-row justify-between items-center gap-6 h-auto">
+                    <div className="md:col-span-12 bg-wari-navy p-6 md:p-8 rounded-3xl text-white shadow-lg flex flex-col md:flex-row justify-between items-center gap-6 h-auto">
                       <div className="flex-1 min-w-0 pr-2">
 
                         <h2 className="text-lg font-bold font-headings mb-1 flex items-center gap-2">
@@ -430,7 +402,7 @@ export default function PortalPage() {
                       </div>
                       <Link
                         href={`/${locale}/dashboard`}
-                        className="bg-white hover:bg-slate-50 text-emerald-800 hover:text-emerald-900 font-bold text-xs px-6 py-3 rounded-full shadow-md no-underline transition-all shrink-0 cursor-pointer"
+                        className="bg-white hover:bg-slate-50 text-wari-deep hover:text-wari-navy font-bold text-xs px-6 py-3 rounded-full shadow-md no-underline transition-all shrink-0 cursor-pointer"
                       >
                         {locale === 'es' ? 'Ver Dashboard de Control' : 'View Control Dashboard'}
                       </Link>
@@ -439,7 +411,7 @@ export default function PortalPage() {
                     {/* Estadísticas de la empresa */}
                     <div className="md:col-span-12 grid grid-cols-2 sm:grid-cols-4 gap-4">
                       {Object.entries(portalData.stats || {}).map(([key, val]: any) => (
-                        <div key={key} className="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm text-center">
+                        <div key={key} className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm text-center">
                           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                             {key.replace(/_/g, ' ')}
                           </span>
@@ -451,16 +423,16 @@ export default function PortalPage() {
                     </div>
 
                     {/* Mensajes Recibidos (Inbox) */}
-                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-                        <FiMail className="text-emerald-600" />
+                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
+                        <FiMail className="text-wari-green" />
                         {t.portal.adminInbox}
                       </h3>
 
                       <div className="space-y-4 max-h-[350px] overflow-y-auto pr-2">
                         {portalData.received_contacts && portalData.received_contacts.length > 0 ? (
                           portalData.received_contacts.map((msg: any, idx: number) => (
-                            <div key={idx} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl text-xs space-y-2">
+                            <div key={idx} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-xs space-y-2">
                               <div className="flex justify-between items-center">
                                 <span className="font-bold text-slate-800">{msg.name} ({msg.country})</span>
                                 <span className="text-[9px] text-slate-400">{new Date(msg.date_received).toLocaleDateString()}</span>
@@ -480,17 +452,17 @@ export default function PortalPage() {
                     </div>
 
                     {/* Tablero Completo de Demandas B2B (Muestra nombres y correos corporativos!) */}
-                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5">
+                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
                         <FiDatabase className="text-cyan-600" />
                         {t.portal.adminDemands}
                       </h3>
 
                       <div className="space-y-4 max-h-[350px] overflow-y-auto pr-2">
                         {portalData.detailed_demands && portalData.detailed_demands.map((d: any) => (
-                          <div key={d.id} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl text-xs space-y-2">
+                          <div key={d.id} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-xs space-y-2">
                             <div className="flex justify-between items-center">
-                              <span className="font-bold text-emerald-800">{d.product}</span>
+                              <span className="font-bold text-wari-deep">{d.product}</span>
                               <span className="text-[9px] text-slate-400">{d.date_posted}</span>
                             </div>
                             <div className="space-y-1 text-slate-500">
@@ -505,9 +477,9 @@ export default function PortalPage() {
                     </div>
 
                     {/* Registrar Compra Directa */}
-                    <div className="md:col-span-12 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5 leading-snug">
-                        <FiPlus className="text-emerald-600" />
+                    <div className="md:col-span-12 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5 leading-snug">
+                        <FiPlus className="text-wari-green" />
                         {locale === 'es' ? 'Registrar Compra Directa (Acopio en Planta)' : 'Register Direct Purchase (Plant Acopio)'}
                       </h3>
                       <p className="text-[10px] text-slate-400">
@@ -517,8 +489,8 @@ export default function PortalPage() {
                       </p>
 
                       {purchaseStatusMsg && (
-                        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center gap-2 text-emerald-800">
-                          <FiCheckCircle size={16} className="text-emerald-600 flex-shrink-0" />
+                        <div className="bg-[#f1f7ec] border border-wari-green/30 rounded-xl px-4 py-3 flex items-center gap-2 text-wari-deep">
+                          <FiCheckCircle size={16} className="text-wari-green flex-shrink-0" />
                           <p className="text-xs font-bold">{purchaseStatusMsg}</p>
                         </div>
                       )}
@@ -531,7 +503,7 @@ export default function PortalPage() {
                       )}
 
                       <form onSubmit={handleDirectPurchaseSubmit} className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid [&>*]:min-w-0 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                           <div>
                             <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                               {locale === 'es' ? 'Productor / Proveedor *' : 'Producer / Supplier *'}
@@ -593,7 +565,7 @@ export default function PortalPage() {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid [&>*]:min-w-0 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                           <div>
                             <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                               {locale === 'es' ? 'Lugar de Acopio' : 'Acopio Location'}
@@ -653,7 +625,7 @@ export default function PortalPage() {
                           <button
                             type="submit"
                             disabled={purchaseLoading}
-                            className="btn-primary !text-xs !py-2.5 !px-6 cursor-pointer flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
+                            className="p-btn-primary !text-xs !py-2.5 !px-6 cursor-pointer flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
                           >
                             <FiPlus size={14} />
                             {purchaseLoading
@@ -665,9 +637,9 @@ export default function PortalPage() {
                     </div>
 
                     {/* Gestión de Cosechas y Ofertas de Productores */}
-                    <div className="md:col-span-12 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-                        <FiPackage className="text-emerald-600" />
+                    <div className="md:col-span-12 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
+                        <FiPackage className="text-wari-green" />
                         {locale === 'es' ? 'Gestión de Cosechas y Ofertas de Productores' : 'Producer Harvests & Offers Management'}
                       </h3>
 
@@ -675,7 +647,7 @@ export default function PortalPage() {
                         {portalData.producer_deliveries && portalData.producer_deliveries.length > 0 ? (
                           <table className="w-full text-left text-xs border-collapse min-w-[700px]">
                             <thead>
-                              <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                              <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                                 <th className="pb-3 pt-1 pl-2">{locale === 'es' ? 'Productor / Coop.' : 'Producer / Coop.'}</th>
                                 <th className="pb-3 pt-1">{locale === 'es' ? 'Producto' : 'Product'}</th>
                                 <th className="pb-3 pt-1">{locale === 'es' ? 'Peso / Ubicación' : 'Weight / Location'}</th>
@@ -687,7 +659,7 @@ export default function PortalPage() {
                             <tbody>
                               {portalData.producer_deliveries.map((del: any) => {
                                 const statusColors: Record<string, string> = {
-                                  'Completado': 'bg-emerald-100 text-emerald-800',
+                                  'Completado': 'bg-[#f1f7ec] text-wari-deep',
                                   'En Negociación': 'bg-amber-100 text-amber-800',
                                   'Precio Acordado': 'bg-cyan-100 text-cyan-800',
                                   'Registrado': 'bg-slate-100 text-slate-600',
@@ -707,7 +679,7 @@ export default function PortalPage() {
                                       <div className="truncate max-w-[160px]">{del.producer_name}</div>
                                       <div className="text-[10px] text-slate-400 font-normal truncate max-w-[160px]">{del.producer_email}</div>
                                     </td>
-                                    <td className="py-3 font-semibold text-emerald-800 truncate max-w-[140px]">{del.product}</td>
+                                    <td className="py-3 font-semibold text-wari-deep truncate max-w-[140px]">{del.product}</td>
                                     <td className="py-3">
                                       <div className="font-bold text-slate-700">{del.weight_kg.toLocaleString()} kg</div>
                                       <div className="text-[10px] text-slate-400 truncate max-w-[160px]">📍 {del.location}</div>
@@ -715,7 +687,7 @@ export default function PortalPage() {
                                     <td className="py-3 font-bold text-slate-800">
                                       {del.price_paid_pen > 0 ? (
                                         <div>
-                                          <div className="text-emerald-700 font-extrabold">S/. {del.price_paid_pen.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                                          <div className="text-wari-deep font-extrabold">S/. {del.price_paid_pen.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
                                           <div className="text-[9px] text-slate-400 font-normal">{locale === 'es' ? 'Acordado' : 'Agreed'}: S/. {del.proposed_price_pen_kg.toFixed(2)}/kg</div>
                                         </div>
                                       ) : del.proposed_price_pen_kg ? (
@@ -741,13 +713,13 @@ export default function PortalPage() {
                                               min="0.01"
                                               value={negotiatingPrice}
                                               onChange={(e) => setNegotiatingPrice(e.target.value)}
-                                              className="w-14 px-1.5 py-0.5 text-[10px] font-bold border border-slate-300 rounded focus:outline-none focus:border-emerald-500 text-slate-800"
+                                              className="w-14 px-1.5 py-0.5 text-[10px] font-bold border border-slate-300 rounded focus:outline-none focus:border-wari-green text-slate-800"
                                               placeholder="0.00"
                                             />
                                             <button
                                               onClick={() => handleConfirmAgreePrice(del.id)}
                                               aria-label={locale === 'es' ? 'Confirmar' : 'Confirm'}
-                                              className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[9px] font-bold cursor-pointer transition-colors"
+                                              className="px-2 py-0.5 bg-wari-green hover:bg-wari-green text-white rounded text-[9px] font-bold cursor-pointer transition-colors"
                                             >
                                               ✔
                                             </button>
@@ -773,7 +745,7 @@ export default function PortalPage() {
                                             {(del.status === 'Registrado' || del.status === 'En Negociación') && (
                                               <button
                                                 onClick={() => handleHarvestAgreePrice(del.id, del.proposed_price_pen_kg)}
-                                                className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-bold text-[10px] cursor-pointer transition-colors"
+                                                className="px-2.5 py-1 bg-[#f1f7ec] hover:bg-[#e4f0db] text-wari-deep border border-wari-green/30 rounded-lg font-bold text-[10px] cursor-pointer transition-colors"
                                               >
                                                 {locale === 'es' ? 'Acordar Precio' : 'Agree Price'}
                                               </button>
@@ -789,7 +761,7 @@ export default function PortalPage() {
                                             )}
 
                                             {del.status === 'Completado' && (
-                                              <span className="text-[10px] font-bold text-emerald-600 inline-flex items-center gap-1">
+                                              <span className="text-[10px] font-bold text-wari-green inline-flex items-center gap-1">
                                                 <FiCheckCircle /> {locale === 'es' ? 'Listo' : 'Done'}
                                               </span>
                                             )}
@@ -815,13 +787,13 @@ export default function PortalPage() {
 
                 {/* 2.2 DASHBOARD ROL: PRODUCTOR */}
                 {user?.role === 'socio' && (
-                  <div className="grid md:grid-cols-12 gap-8">
+                  <div className="grid [&>*]:min-w-0 md:grid-cols-12 gap-8">
 
                     {/* Detalles de Cooperativa */}
-                    <div className="md:col-span-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4 flex flex-col justify-between">
+                    <div className="md:col-span-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
                       <div>
-                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-                          <FiAward className="text-emerald-600" />
+                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
+                          <FiAward className="text-wari-green" />
                           {t.portal.prodCoop}
                         </h3>
                         {portalData.cooperative_details && (
@@ -840,7 +812,7 @@ export default function PortalPage() {
                             </div>
                             <div className="flex justify-between items-center">
                               <span className="text-slate-400 font-semibold">{locale === 'es' ? 'Convenio DEVIDA' : 'DEVIDA Agreement'}:</span>
-                              <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                              <span className="bg-[#f1f7ec] text-wari-deep text-[9px] font-bold px-2 py-0.5 rounded-full">
                                 {locale === 'es' ? 'Activo' : 'Active'}
                               </span>
                             </div>
@@ -849,8 +821,8 @@ export default function PortalPage() {
                       </div>
 
                       {/* Caja Precios del Productor */}
-                      <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-2xl text-xs space-y-2 mt-4">
-                        <div className="font-bold text-emerald-900">{locale === 'es' ? 'Precios de Compra del Día' : "Today's Purchase Prices"}:</div>
+                      <div className="bg-[#f1f7ec] border border-wari-green/20 p-6 rounded-2xl text-xs space-y-2 mt-4">
+                        <div className="font-bold text-wari-navy">{locale === 'es' ? 'Precios de Compra del Día' : "Today's Purchase Prices"}:</div>
                         <div className="flex justify-between text-slate-700">
                           <span>{locale === 'es' ? 'Cacao Orgánico (Seco)' : 'Organic Cocoa (Dry)'}:</span>
                           <span className="font-extrabold">S/. {portalData.price_history_reference.cacao_premium_pen_kg.toFixed(2)} / kg</span>
@@ -863,11 +835,11 @@ export default function PortalPage() {
                     </div>
 
                     {/* Entregas y Registro */}
-                    <div className="md:col-span-8 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                    <div className="md:col-span-8 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
 
                       {/* Registro de Cosecha / Venta */}
                       <div>
-                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5 mb-1">
+                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5 mb-1">
                           <FiPlus className="text-cyan-600" />
                           {t.portal.prodAddLot}
                         </h3>
@@ -878,13 +850,13 @@ export default function PortalPage() {
                         </p>
 
                         {prodStatusMsg ? (
-                          <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center gap-2 text-emerald-800">
-                            <FiCheckCircle size={16} className="text-emerald-600 flex-shrink-0" />
+                          <div className="bg-[#f1f7ec] border border-wari-green/30 rounded-xl px-4 py-3 flex items-center gap-2 text-wari-deep">
+                            <FiCheckCircle size={16} className="text-wari-green flex-shrink-0" />
                             <p className="text-xs font-bold">{prodStatusMsg}</p>
                           </div>
                         ) : (
                           <form onSubmit={handleAddHarvest} className="space-y-3">
-                            <div className="grid sm:grid-cols-2 gap-3">
+                            <div className="grid [&>*]:min-w-0 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                                   {t.portal.prodFormProduct}
@@ -904,7 +876,7 @@ export default function PortalPage() {
                                 <input type="number" required min="1" value={prodWeight} onChange={(e) => setProdWeight(e.target.value)} className="form-input text-xs" placeholder="Ej: 500" />
                               </div>
                             </div>
-                            <div className="grid sm:grid-cols-2 gap-3">
+                            <div className="grid [&>*]:min-w-0 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                                   {locale === 'es' ? 'Precio propuesto (S/./kg)' : 'Proposed price (S/./kg)'}
@@ -923,7 +895,7 @@ export default function PortalPage() {
                                 ? 'El precio indicado es una propuesta. Wari Trading Co negociará el precio final antes de confirmar el acuerdo de compra.'
                                 : 'The indicated price is a proposal. Wari Trading Co will negotiate the final price before confirming the purchase agreement.'}
                             </p>
-                            <button type="submit" className="btn-primary !text-xs !py-2.5 !px-5 cursor-pointer flex items-center gap-1.5">
+                            <button type="submit" className="p-btn-primary !text-xs !py-2.5 !px-5 cursor-pointer flex items-center gap-1.5">
                               <FiPlus size={13} />
                               {t.portal.submitHarvest}
                             </button>
@@ -933,7 +905,7 @@ export default function PortalPage() {
 
                       {/* Lista de Entregas con pipeline de estado */}
                       <div>
-                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5 mb-4">
+                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5 mb-4">
                           <FiPackage className="text-slate-600" />
                           {t.portal.prodDeliveries}
                         </h3>
@@ -961,7 +933,7 @@ export default function PortalPage() {
                         <div className="space-y-3 max-h-[240px] overflow-y-auto">
                           {portalData.your_deliveries && portalData.your_deliveries.map((del: any, idx: number) => {
                             const statusColors: Record<string, string> = {
-                              'Completado': 'bg-emerald-100 text-emerald-800',
+                              'Completado': 'bg-[#f1f7ec] text-wari-deep',
                               'En Negociación': 'bg-amber-100 text-amber-800',
                               'Precio Acordado': 'bg-cyan-100 text-cyan-800',
                               'Registrado': 'bg-slate-100 text-slate-600',
@@ -975,7 +947,7 @@ export default function PortalPage() {
                             };
                             const statusLabel = locale === 'es' ? del.status : (statusLabels[del.status] || del.status);
                             return (
-                              <div key={idx} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl text-xs">
+                              <div key={idx} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-xs">
                                 <div className="flex justify-between items-start gap-2">
                                   <div className="min-w-0">
                                     <div className="font-bold text-slate-800 truncate max-w-[160px]">{del.product}</div>
@@ -984,7 +956,7 @@ export default function PortalPage() {
                                   </div>
                                   <div className="text-right flex-shrink-0">
                                     {del.price_paid_pen > 0 ? (
-                                      <div className="font-extrabold text-slate-900">S/. {del.price_paid_pen.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                      <div className="font-extrabold text-wari-navy">S/. {del.price_paid_pen.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                                     ) : del.proposed_price_pen_kg ? (
                                       <div className="text-slate-400 text-[10px]">{locale === 'es' ? 'Prop' : 'Prop.'}: S/. {del.proposed_price_pen_kg.toFixed(2)}/kg</div>
                                     ) : (
@@ -1008,18 +980,18 @@ export default function PortalPage() {
 
                 {/* 2.3 DASHBOARD ROL: COMPRADOR */}
                 {user?.role === 'comprador' && (
-                  <div className="grid md:grid-cols-12 gap-8">
+                  <div className="grid [&>*]:min-w-0 md:grid-cols-12 gap-8">
 
                     {/* Trazabilidad en tiempo real de embarques */}
-                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-                        <FiPackage className="text-emerald-600" />
+                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
+                        <FiPackage className="text-wari-green" />
                         {t.portal.compLogistics}
                       </h3>
 
                       <div className="space-y-4">
                         {portalData.logistics_status && portalData.logistics_status.map((item: any, idx: number) => (
-                          <div key={idx} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl text-xs space-y-3">
+                          <div key={idx} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-xs space-y-3">
                             <div className="flex justify-between items-center gap-2">
                               <span className="font-bold text-slate-800 truncate max-w-[160px]">{locale === 'es' ? 'Lote' : 'Lot'}: {item.lot_code}</span>
                               <span className="bg-cyan-100 text-cyan-800 text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">
@@ -1029,7 +1001,7 @@ export default function PortalPage() {
                             <div className="space-y-1 text-slate-500">
                               <div className="truncate max-w-full"><strong>{locale === 'es' ? 'Producto' : 'Product'}:</strong> {item.product}</div>
                               <div className="truncate max-w-full"><strong>{locale === 'es' ? 'Puerto Destino' : 'Destination Port'}:</strong> {item.destination}</div>
-                              <div className="text-emerald-600"><strong>{t.portal.compEta}:</strong> {item.eta}</div>
+                              <div className="text-wari-green"><strong>{t.portal.compEta}:</strong> {item.eta}</div>
                             </div>
                             <div className="pt-2 border-t border-slate-200">
                               <Link
@@ -1045,8 +1017,8 @@ export default function PortalPage() {
                     </div>
 
                     {/* Requerimientos del Comprador */}
-                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-1.5">
+                    <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
                         <FiGlobe className="text-cyan-600" />
                         {t.portal.compMyActive}
                       </h3>
@@ -1054,13 +1026,13 @@ export default function PortalPage() {
                       <div className="space-y-3 max-h-[300px] overflow-y-auto">
                         {portalData.my_active_requests && portalData.my_active_requests.length > 0 ? (
                           portalData.my_active_requests.map((req: any) => (
-                            <div key={req.id} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl text-xs flex justify-between items-center">
+                            <div key={req.id} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-xs flex justify-between items-center">
                               <div>
                                 <div className="font-bold text-slate-800">{locale === 'es' ? req.product : req.product_en}</div>
                                 <div className="text-slate-400 mt-0.5">{req.quantity_tons} TM • Puerto: {locale === 'es' ? req.destination_port : req.destination_port_en}</div>
                               </div>
                               <div className="text-right">
-                                <div className="font-bold text-emerald-700">{req.target_price}</div>
+                                <div className="font-bold text-wari-deep">{req.target_price}</div>
                                 <div className="text-[9px] text-slate-400 mt-1">{req.date_posted}</div>
                               </div>
                             </div>
@@ -1070,7 +1042,7 @@ export default function PortalPage() {
                             <p className="text-xs text-slate-500 italic">{t.portal.noDemands}</p>
                             <Link
                               href={`/${locale}#contact`}
-                              className="btn-primary !text-xs !py-2 !px-4 inline-flex no-underline"
+                              className="p-btn-primary !text-xs !py-2 !px-4 inline-flex no-underline"
                             >
                               {locale === 'es' ? 'Enviar Requerimiento' : 'Send Requirement'}
                             </Link>
@@ -1090,7 +1062,6 @@ export default function PortalPage() {
           </div>
         )}
 
-      </div>
-    </div>
+    </PortalShell>
   );
 }

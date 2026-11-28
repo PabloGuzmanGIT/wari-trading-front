@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FiArrowLeft, FiCopy, FiSend, FiUserPlus, FiX } from 'react-icons/fi';
+import { FiCopy, FiSend, FiUserPlus, FiX } from 'react-icons/fi';
 import { useAuth, type Role } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
 import { BUYER_TYPE_LABEL, Field, ROLE_LABEL, apiErrorMessage, formatLima, roleLabel, usePortalLocale } from '../portal-shared';
+import { PortalLoading, PortalShell } from '../portal-shared';
 
 interface UserRow {
   email: string;
@@ -58,7 +58,7 @@ const ACTION_LABEL: Record<string, { es: string; en: string }> = {
 
 const INV_STATUS_STYLE: Record<InvitationRow['status'], string> = {
   pendiente: 'bg-amber-50 text-amber-800 border-amber-200',
-  aceptada: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  aceptada: 'bg-[#f1f7ec] text-wari-deep border-wari-green/30',
   vencida: 'bg-slate-100 text-slate-500 border-slate-200',
   revocada: 'bg-red-50 text-red-700 border-red-200',
 };
@@ -173,25 +173,24 @@ export default function UsersAdminPage() {
   };
 
   if (isLoading || !token || !isAdmin) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500 italic">…</div>;
+    return <PortalLoading />;
   }
 
   const visibleUsers = roleFilter === 'all' ? users : users.filter((u) => u.role === roleFilter);
   const pendingCount = invitations.filter((i) => i.status === 'pendiente').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 sm:py-12 px-4">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <Link href={`/${locale}/portal`} className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold no-underline">
-          <FiArrowLeft />
-          {es ? 'Volver al portal' : 'Back to portal'}
-        </Link>
-
-        <h1 className="text-2xl font-bold text-slate-900 leading-tight">{es ? 'Usuarios y accesos' : 'Users & access'}</h1>
+    <PortalShell
+      width="lg"
+      eyebrow={es ? 'Administración' : 'Administration'}
+      title={es ? 'Usuarios y accesos' : 'Users & access'}
+      subtitle={es ? 'Invita al equipo, cambia roles y revisa el historial de cambios.' : 'Invite the team, change roles and review the change history.'}
+      back={{ href: `/${locale}/portal`, label: es ? 'Volver al portal' : 'Back to portal' }}
+    >
 
         {/* Invitar */}
-        <section className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-md">
-          <h2 className="font-bold text-slate-900 flex items-center gap-2 mb-1">
+        <section className="p-card p-5 sm:p-6">
+          <h2 className="font-bold text-wari-navy flex items-center gap-2 mb-1">
             <FiUserPlus /> {es ? 'Invitar al equipo' : 'Invite to the team'}
           </h2>
           <p className="text-xs text-slate-500 mb-4">
@@ -210,13 +209,13 @@ export default function UsersAdminPage() {
                 ))}
               </select>
             </Field>
-            <button type="submit" disabled={invSubmitting} className="btn-primary justify-center text-sm py-3 cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={invSubmitting} className="p-btn-primary justify-center text-sm py-3 cursor-pointer disabled:opacity-50">
               <FiSend /> {invSubmitting ? '…' : es ? 'Invitar' : 'Invite'}
             </button>
           </form>
 
           {lastInvite?.invite_url && (
-            <div className="mt-4 rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-sm space-y-3">
+            <div className="mt-4 p-panel p-4 text-sm space-y-3">
               <p className="text-slate-700">
                 {lastInvite.email_sent
                   ? es ? `Invitación enviada a ${lastInvite.email}. También puedes compartir el enlace por WhatsApp:` : `Invitation sent to ${lastInvite.email}. You can also share the link on WhatsApp:`
@@ -226,14 +225,14 @@ export default function UsersAdminPage() {
                 {es ? 'El enlace solo se muestra ahora. Si se pierde, envía una invitación nueva.' : 'The link is only shown now. If lost, send a new invitation.'}
               </p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => copy(lastInvite.invite_url!)} className="bg-white border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5 cursor-pointer">
+                <button type="button" onClick={() => copy(lastInvite.invite_url!)} className="p-btn-secondary text-xs py-2.5">
                   <FiCopy /> {es ? 'Copiar enlace' : 'Copy link'}
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent((es ? 'Activa tu cuenta en el portal de Wari Trading Foods: ' : 'Activate your Wari Trading Foods portal account: ') + lastInvite.invite_url)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5 no-underline"
+                  className="p-btn-primary text-xs py-2.5"
                 >
                   WhatsApp
                 </a>
@@ -246,7 +245,7 @@ export default function UsersAdminPage() {
         </section>
 
         {message && (
-          <p className={`text-sm font-semibold ${message.kind === 'ok' ? 'text-emerald-700' : 'text-red-600'}`} role="status">
+          <p className={`text-sm font-semibold ${message.kind === 'ok' ? 'text-wari-deep' : 'text-red-600'}`} role="status">
             {message.text}
           </p>
         )}
@@ -263,7 +262,7 @@ export default function UsersAdminPage() {
               type="button"
               onClick={() => setTab(key)}
               className={`shrink-0 text-sm font-bold px-4 py-2.5 rounded-full border cursor-pointer ${
-                tab === key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'
+                tab === key ? 'bg-wari-navy text-white border-wari-navy' : 'bg-white text-slate-600 border-slate-200'
               }`}
             >
               {label}
@@ -283,7 +282,7 @@ export default function UsersAdminPage() {
                   type="button"
                   onClick={() => setRoleFilter(r)}
                   className={`shrink-0 text-xs font-bold px-3 py-2 rounded-full border cursor-pointer ${
-                    roleFilter === r ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-200'
+                    roleFilter === r ? 'bg-wari-green text-white border-wari-green' : 'bg-white text-slate-600 border-slate-200'
                   }`}
                 >
                   {r === 'all' ? (es ? 'Todos' : 'All') : ROLE_LABEL[r][locale]}
@@ -295,10 +294,10 @@ export default function UsersAdminPage() {
               const isMe = u.email === me?.email;
               const suspended = u.status === 'suspendido';
               return (
-                <article key={u.email} className={`bg-white p-4 sm:p-5 rounded-2xl border shadow-sm ${suspended ? 'border-red-200 opacity-75' : 'border-slate-100'}`}>
+                <article key={u.email} className={`p-card p-4 sm:p-5 ${suspended ? 'border-red-200 opacity-75' : 'border-slate-200'}`}>
                   <div className="flex flex-wrap justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-bold text-slate-900 truncate">
+                      <p className="font-bold text-wari-navy truncate">
                         {u.name} {isMe && <span className="text-xs text-slate-400 font-semibold">({es ? 'tú' : 'you'})</span>}
                       </p>
                       <p className="text-xs text-slate-500 break-all">{u.email}</p>
@@ -318,7 +317,7 @@ export default function UsersAdminPage() {
                   </div>
 
                   {!isMe && (
-                    <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
+                    <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-200">
                       <select
                         value={u.role}
                         onChange={(e) => {
@@ -360,7 +359,7 @@ export default function UsersAdminPage() {
                           )
                         }
                         className={`text-xs font-bold px-4 py-2 rounded-full border cursor-pointer ${
-                          suspended ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'
+                          suspended ? 'bg-[#f1f7ec] text-wari-deep border-wari-green/30' : 'bg-red-50 text-red-700 border-red-200'
                         }`}
                       >
                         {suspended ? (es ? 'Reactivar' : 'Reactivate') : (es ? 'Suspender' : 'Suspend')}
@@ -380,9 +379,9 @@ export default function UsersAdminPage() {
         {tab === 'invitations' && (
           <section className="space-y-3">
             {invitations.map((inv) => (
-              <article key={inv.id} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap justify-between gap-3 items-center">
+              <article key={inv.id} className="p-card p-4 flex flex-wrap justify-between gap-3 items-center">
                 <div className="min-w-0">
-                  <p className="font-bold text-slate-900 text-sm break-all">{inv.email}</p>
+                  <p className="font-bold text-wari-navy text-sm break-all">{inv.email}</p>
                   <p className="text-xs text-slate-500">
                     {ROLE_LABEL[inv.role]?.[locale] ?? inv.role} · {es ? 'vence' : 'expires'} {formatLima(inv.expires_at, locale)}
                   </p>
@@ -407,7 +406,7 @@ export default function UsersAdminPage() {
 
         {/* Historial */}
         {tab === 'audit' && (
-          <section className="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100">
+          <section className="p-card divide-y divide-slate-100">
             {audit.map((a) => (
               <div key={a.id} className="p-4 text-sm">
                 <p className="text-slate-800">
@@ -430,7 +429,6 @@ export default function UsersAdminPage() {
             )}
           </section>
         )}
-      </div>
-    </div>
+    </PortalShell>
   );
 }
