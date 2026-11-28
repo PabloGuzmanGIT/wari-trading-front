@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // Backend para las llamadas server-side (sitemap, blog) y destino del proxy
 // /api/* del navegador. En Railway se define como la red privada del backend
-// (p. ej. http://wari-trading-back.railway.internal:8080): ese tráfico no sale
+// (p. ej. http://waritrading-back.railway.internal:8080): ese tráfico no sale
 // a internet, así que no consume egress ni crédito. En local cae a 127.0.0.1:8000.
 const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
 
