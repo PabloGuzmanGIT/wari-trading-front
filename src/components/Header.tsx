@@ -6,7 +6,8 @@ import { useParams, usePathname } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { routes, quoteHref } from '@/locales/pages';
 import { company } from '@/lib/company';
-import { FiArrowRight, FiCheck, FiDownload, FiGlobe, FiMenu, FiX, FiChevronDown, FiUser } from 'react-icons/fi';
+import { useAuth } from '@/context/AuthContext';
+import { FiArrowRight, FiCheck, FiDownload, FiGlobe, FiMenu, FiX, FiChevronDown, FiUser, FiLogOut, FiGrid } from 'react-icons/fi';
 
 type NavItem = { label: string; href: string; exact?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -21,6 +22,9 @@ const BrandMark: React.FC = () => (
   </svg>
 );
 
+/** Mismo alto y relleno con o sin sesión: el nombre se trunca para no mover la cabecera. */
+const USER_BTN = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 min-[400px]:w-[7.75rem] 2xl:w-[9rem] whitespace-nowrap rounded-lg px-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-white/10 xl:px-3 2xl:text-base';
+
 export const Header: React.FC = () => {
   const params = useParams();
   const rawLocale = params?.locale as string;
@@ -32,6 +36,11 @@ export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
+  const { user, logout } = useAuth();
+  const [userOpen, setUserOpen] = useState(false);
+  const userRef = useRef<HTMLDivElement>(null);
+  // Solo el primer nombre; el botón trunca si es largo para no cambiar de tamaño.
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
   const [deferredPrompt, setDeferredPrompt] = useState<Event | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
 
@@ -44,6 +53,22 @@ export const Header: React.FC = () => {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
   }, []);
+
+  useEffect(() => {
+    if (!userOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!userRef.current?.contains(e.target as Node)) setUserOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUserOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [userOpen]);
 
   useEffect(() => {
     if (!langOpen) return;
@@ -191,14 +216,46 @@ export const Header: React.FC = () => {
             </div>
           </div>
 
-          <Link
-            href={`/${locale}/portal`}
-            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-white/10 xl:px-3 2xl:text-base"
-          >
-            <FiUser size={18} aria-hidden="true" />
-            <span className="hidden min-[400px]:inline">{t.login}</span>
-            <span className="sr-only min-[400px]:hidden">{t.login}</span>
-          </Link>
+          {user ? (
+            <div ref={userRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setUserOpen((open) => !open)}
+                aria-haspopup="true"
+                aria-expanded={userOpen}
+                title={user.name}
+                className={USER_BTN}
+              >
+                <FiUser size={18} aria-hidden="true" />
+                <span className="hidden min-w-0 max-w-[4.25rem] truncate min-[400px]:inline 2xl:max-w-[5rem]">{firstName}</span>
+                <span className="sr-only min-[400px]:hidden">{user.name}</span>
+                <FiChevronDown size={15} aria-hidden="true" className={`hidden shrink-0 transition-transform min-[400px]:inline ${userOpen ? 'rotate-180' : ''}`} />
+              </button>
+              <div className={`absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl ${userOpen ? '' : 'hidden'}`}>
+                <div className="truncate px-3 pb-2 pt-1 text-sm font-semibold text-wari-navy" title={user.name}>{user.name}</div>
+                <Link
+                  href={`/${locale}/portal`}
+                  onClick={() => setUserOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 no-underline hover:bg-slate-50"
+                >
+                  <FiGrid size={15} /> {t.myPortal}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => { setUserOpen(false); logout(); }}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50"
+                >
+                  <FiLogOut size={15} /> {t.logout}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <Link href={`/${locale}/portal`} className={USER_BTN}>
+              <FiUser size={18} aria-hidden="true" />
+              <span className="hidden min-[400px]:inline">{t.login}</span>
+              <span className="sr-only min-[400px]:hidden">{t.login}</span>
+            </Link>
+          )}
 
           <Link href={quoteHref(locale)} className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-wari-green px-4 py-2.5 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-wari-green-hover sm:inline-flex lg:px-3 xl:px-5 xl:py-3 xl:text-[15px] 2xl:px-6 2xl:py-4 2xl:text-[1.1rem]">
             {t.quoteCta}

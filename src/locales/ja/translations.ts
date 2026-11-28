@@ -34,6 +34,8 @@ export function jaTranslations(en: Dictionary): Dictionary {
       quoteCta: "見積を依頼する",
       portal: "顧客・パートナーポータル",
       login: "ログイン",
+      myPortal: "マイポータル",
+      logout: "ログアウト",
       installApp: "アプリをインストール",
     },
     hero: {

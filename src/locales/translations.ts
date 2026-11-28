@@ -25,6 +25,8 @@ const base = {
       quoteCta: "Solicitar cotización",
       portal: "Portal clientes y socios",
       login: "Ingresar",
+      myPortal: "Mi portal",
+      logout: "Cerrar sesión",
       installApp: "Instalar app",
     },
     hero: {
@@ -317,6 +319,8 @@ const base = {
       quoteCta: "Request a quote",
       portal: "Client & partner portal",
       login: "Sign in",
+      myPortal: "My portal",
+      logout: "Sign out",
       installApp: "Install app",
     },
     hero: {
