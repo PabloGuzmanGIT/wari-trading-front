@@ -50,28 +50,6 @@ export interface CatalogProduct {
   pesos_disponibles_g?: number[];
 }
 
-export interface AiDraft {
-  cliente: { nombre: string | null; empresa: string | null; email: string | null; pais: string | null; idioma: 'es' | 'en' };
-  moneda_sugerida: 'PEN' | 'USD';
-  items: {
-    producto: ProductCode;
-    descripcion: string;
-    modalidad: Modalidad;
-    kg: number | null;
-    unidades: number | null;
-    peso_unidad_g: number | null;
-    molido: boolean | null;
-    porcentaje_cacao: number | null;
-    notas: string;
-  }[];
-  datos_faltantes: string[];
-  resumen: string;
-  tipo_cambio_hoy: number | null;
-  texto: string;
-}
-
-export const DRAFT_KEY = 'wari_quote_draft';
-
 export const soles = (v: number | null | undefined) =>
   v == null ? '—' : `S/ ${v.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FiAlertTriangle, FiArrowLeft, FiPlus, FiRefreshCw, FiTrash2 } from 'react-icons/fi';
@@ -8,8 +8,8 @@ import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
 import { Field, apiErrorMessage, usePortalLocale, type PortalLocale } from '../../portal-shared';
 import {
-  DRAFT_KEY, ESTADO_LABEL, money, soles, toNum,
-  type AiDraft, type CatalogProduct, type Estado, type ItemResult, type Line, type Modalidad, type ProductCode,
+  ESTADO_LABEL, money, soles, toNum,
+  type CatalogProduct, type Estado, type ItemResult, type Line, type Modalidad, type ProductCode,
 } from '../quote-types';
 
 /* ---------------------------------------------------------------------------
@@ -290,7 +290,6 @@ function QuoteEditor() {
   const router = useRouter();
   const params = useSearchParams();
   const quoteId = params?.get('id') ?? null;
-  const fromDraft = params?.get('draft') === '1';
   const { token, user, isLoading } = useAuth();
   const isAdmin = user?.role === 'admin';
   const allowed = isAdmin || user?.role === 'colaborador';
@@ -306,13 +305,10 @@ function QuoteEditor() {
   const [condiciones, setCondiciones] = useState('');
   const [notas, setNotas] = useState('');
   const [items, setItems] = useState<ItemState[]>([newItem()]);
-  const [origen, setOrigen] = useState<'manual' | 'correo'>('manual');
   const [textoOrigen, setTextoOrigen] = useState('');
-  const [aiInfo, setAiInfo] = useState<{ resumen: string; faltantes: string[] } | null>(null);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const autoCalcDone = useRef(false);
 
   const readOnly = !!quoteId && !isAdmin;
 
@@ -326,7 +322,7 @@ function QuoteEditor() {
     [token],
   );
 
-  // Carga inicial: catálogo + cotización existente o borrador de la IA.
+  // Carga inicial: catálogo + cotización existente (si hay ?id=).
   useEffect(() => {
     if (!token || !allowed) return;
     let cancelled = false;
@@ -350,42 +346,15 @@ function QuoteEditor() {
         setValidez(String(q.validez_dias));
         setCondiciones(q.condiciones ?? '');
         setNotas(q.notas_internas ?? '');
-        setOrigen(q.origen);
         setTextoOrigen(q.texto_origen ?? '');
         setItems((q.items as ItemResult[]).map(fromResult));
-      } else if (fromDraft) {
-        let draft: AiDraft | null = null;
-        try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch { draft = null; }
-        if (draft) {
-          setCliente({ nombre: draft.cliente.nombre ?? '', empresa: draft.cliente.empresa ?? '', email: draft.cliente.email ?? '', pais: draft.cliente.pais ?? '', doc: '' });
-          setMoneda(draft.moneda_sugerida);
-          setTc(s(draft.tipo_cambio_hoy ?? cat.tipo_cambio_hoy));
-          setOrigen('correo');
-          setTextoOrigen(draft.texto);
-          setAiInfo({ resumen: draft.resumen, faltantes: draft.datos_faltantes });
-          const mapped = draft.items
-            .filter((d) => isAdmin || d.producto !== 'otro')
-            .map((d) => ({
-              ...newItem(d.producto),
-              modalidad: d.modalidad,
-              por: (d.unidades && !d.kg ? 'unidades' : 'kg') as 'kg' | 'unidades',
-              kg: s(d.kg),
-              unidades: s(d.unidades),
-              peso: s(d.peso_unidad_g),
-              molido: !!d.molido,
-              pct: s(d.porcentaje_cacao),
-              descripcion: d.descripcion,
-              notas: d.notas,
-            }));
-          if (mapped.length) setItems(mapped);
-        }
       } else {
         setTc(s(cat.tipo_cambio_hoy));
       }
       setReady(true);
     })();
     return () => { cancelled = true; };
-  }, [token, allowed, quoteId, fromDraft, authFetch, locale, isAdmin]);
+  }, [token, allowed, quoteId, authFetch, locale]);
 
   const patchItem = (u: string, patch: Partial<ItemState>, recalcNeeded = false) =>
     setItems((prev) => prev.map((it) => (it.uid === u ? { ...it, ...patch, ...(recalcNeeded ? { dirty: true } : {}) } : it)));
@@ -432,13 +401,6 @@ function QuoteEditor() {
     }
   }, [authFetch, itemPayload, locale, es]);
 
-  // Borrador de la IA: calcular de una vez los ítems que ya tienen cantidad.
-  useEffect(() => {
-    if (!ready || !fromDraft || autoCalcDone.current) return;
-    autoCalcDone.current = true;
-    items.filter((it) => it.producto !== 'otro' && (toNum(it.kg) || toNum(it.unidades))).forEach((it) => { calcItem(it); });
-  }, [ready, fromDraft, items, calcItem]);
-
   const totals = useMemo(() => {
     const pen = items.reduce((acc, it) => acc + (itemTotals(it, isAdmin).precio ?? 0), 0);
     const costo = isAdmin ? items.reduce((acc, it) => acc + (itemTotals(it, true).costo ?? 0), 0) : null;
@@ -459,7 +421,7 @@ function QuoteEditor() {
         cliente_pais: cliente.pais || null, cliente_doc: cliente.doc || null,
         moneda, tipo_cambio: toNum(tc), validez_dias: toNum(validez) ?? 15,
         condiciones: condiciones || null, notas_internas: isAdmin ? notas || null : null,
-        estado, origen, texto_origen: textoOrigen || null,
+        estado, origen: textoOrigen.trim() ? 'correo' : 'manual', texto_origen: textoOrigen.trim() || null,
         items: items.map((it) => itemPayload(it, true)),
       };
       const res = await authFetch(quoteId ? `/api/cotizaciones/${quoteId}` : '/api/cotizaciones', {
@@ -471,7 +433,6 @@ function QuoteEditor() {
         return;
       }
       const q = await res.json();
-      try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
       setMsg({ kind: 'ok', text: es ? `Cotización ${q.numero} guardada.` : `Quote ${q.numero} saved.` });
       setNumero(q.numero);
       setItems((q.items as ItemResult[]).map(fromResult));
@@ -513,16 +474,21 @@ function QuoteEditor() {
         </div>
         {readOnly && <p className="text-xs text-slate-500">{es ? 'Solo el administrador puede modificar una cotización guardada.' : 'Only the administrator can change a saved quote.'}</p>}
 
-        {aiInfo && (
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-sm space-y-2">
-            <p className="text-emerald-900"><strong>{es ? 'Pedido' : 'Request'}:</strong> {aiInfo.resumen}</p>
-            {aiInfo.faltantes.length > 0 && (
-              <div>
-                <p className="text-xs font-bold text-amber-800">{es ? 'Falta confirmar con el cliente:' : 'To confirm with the client:'}</p>
-                <ul className="list-disc pl-5 text-xs text-amber-800">{aiInfo.faltantes.map((f) => <li key={f}>{f}</li>)}</ul>
-              </div>
-            )}
-          </div>
+        {/* Pedido del cliente pegado como referencia (manual) */}
+        {(!readOnly || textoOrigen) && (
+          <details open={!quoteId || undefined} className="bg-white p-4 rounded-2xl border border-slate-100 text-sm">
+            <summary className="font-bold text-slate-700 cursor-pointer">
+              {es ? 'Pedido del cliente (pega aquí el correo o mensaje)' : 'Client request (paste the email or message here)'}
+            </summary>
+            <textarea
+              rows={6}
+              value={textoOrigen}
+              disabled={readOnly}
+              onChange={(e) => setTextoOrigen(e.target.value)}
+              className="form-input text-sm w-full mt-3"
+              placeholder={es ? 'Solo de referencia: tenlo a la vista mientras llenas la cotización. No sale en el documento.' : 'Reference only: keep it in view while you fill the quote. Not shown on the document.'}
+            />
+          </details>
         )}
 
         {/* Cliente y condiciones */}
@@ -604,12 +570,6 @@ function QuoteEditor() {
           {msg && <p className={`text-sm font-semibold pt-1 ${msg.kind === 'ok' ? 'text-emerald-300' : 'text-red-300'}`}>{msg.text}</p>}
         </section>
 
-        {isAdmin && textoOrigen && (
-          <details className="bg-white p-4 rounded-2xl border border-slate-100 text-sm">
-            <summary className="font-bold text-slate-700 cursor-pointer">{es ? 'Mensaje original del cliente' : 'Original client message'}</summary>
-            <pre className="whitespace-pre-wrap text-xs text-slate-600 mt-3 font-sans">{textoOrigen}</pre>
-          </details>
-        )}
       </div>
     </div>
   );
