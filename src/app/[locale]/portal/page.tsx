@@ -354,6 +354,9 @@ export default function PortalPage() {
                 <Link href={`/${locale}/portal/users`} className="btn-primary text-sm no-underline">
                   <FiUser /> {locale === 'es' ? 'Usuarios y accesos' : 'Users & access'}
                 </Link>
+                <Link href={`/${locale}/portal/cotizaciones`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
+                  <FiPackage /> {locale === 'es' ? 'Cotizaciones' : 'Quotes'}
+                </Link>
                 <Link href={`/${locale}/portal/precios`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
                   <FiDatabase /> {locale === 'es' ? 'Precio del día' : 'Today\u2019s price'}
                 </Link>
@@ -376,7 +379,12 @@ export default function PortalPage() {
                       {locale === 'es' ? 'Precio máximo de compra (hoy)' : 'Max purchase price (today)'}
                     </Link>
                   )}
-                  {(portalData.modules as string[]).filter((m) => m !== 'precio_maximo').map((m) => (
+                  {user?.role === 'colaborador' && (
+                    <Link href={`/${locale}/portal/cotizaciones`} className="rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 no-underline">
+                      {locale === 'es' ? 'Cotizaciones' : 'Quotes'}
+                    </Link>
+                  )}
+                  {(portalData.modules as string[]).filter((m) => m !== 'precio_maximo' && m !== 'cotizaciones').map((m) => (
                     <div key={m} className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-600">
                       {({
                         compras: ['Compras', 'Purchases'],
