@@ -21,6 +21,7 @@ export const ja: PagesDict = {
       subtitle: "VRAEM 産地、安定した品質、そして国内外の市場に対応できる供給体制。",
       primaryCta: "見積を依頼する",
       secondaryCta: "製品を見る",
+      secondaryAnchor: "products",
       highlights: [
         { key: "origin", t: "ペルー産", d: "VRAEM・アヤクーチョ" },
         { key: "processing", t: "自社工場で加工" },
@@ -97,6 +98,46 @@ export const ja: PagesDict = {
     quote: {
       title: "ご要望をお聞かせください",
       subtitle: "24–72 時間以内にご返信します。WhatsApp でのご連絡も歓迎です。",
+    },
+    doors: {
+      eyebrow: "Wari ポータル",
+      title: "お取引の形をお選びください",
+      subtitle: "プロフィールを選んで無料アカウントを作成。すぐにご利用いただけます（ポータルは英語表示）。",
+      sellLabel: "販売者の方",
+      buyLabel: "購入者の方",
+      more: "詳細を見る",
+      less: "閉じる",
+      hasAccount: "アカウントをお持ちの方",
+      login: "ポータルにログイン",
+      coop: "",
+      coopCta: "",
+      // 生産者向けの入口は日本語版では表示しない（WorkWithUs で除外）。
+      items: [
+        {
+          rol: "socio",
+          t: "収穫物を販売する",
+          d: "コーヒー・カカオの生産者・協同組合。",
+          points: [],
+          cta: "生産者として登録",
+          alt: "",
+        },
+        {
+          rol: "volumen",
+          t: "まとまった量を購入",
+          d: "輸出業者・卸売業者・メーカー。",
+          points: ["パーチメントコーヒーと乾燥カカオ豆", "1トンからのロット", "EUDR 対応のトレーサビリティ", "PDF 見積（PEN または USD）"],
+          cta: "購入者アカウントを作成",
+          alt: "アカウントなしで見積を依頼",
+        },
+        {
+          rol: "final",
+          t: "製品・受託加工",
+          d: "ブランド、小売店、カフェ、チョコレートメーカー。",
+          points: ["焙煎コーヒーとカカオ製品", `${p.coffeeRoasterKgBatch} kg からの受託加工`, "自社ブランド（OEM）", "1〜5 kg の有償サンプル"],
+          cta: "購入者アカウントを作成",
+          alt: "アカウントなしで見積を依頼",
+        },
+      ],
     },
   },
 

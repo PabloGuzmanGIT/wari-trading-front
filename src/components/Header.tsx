@@ -6,7 +6,7 @@ import { useParams, usePathname } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { routes, quoteHref } from '@/locales/pages';
 import { company } from '@/lib/company';
-import { FiArrowRight, FiCheck, FiDownload, FiGlobe, FiMenu, FiX, FiChevronDown } from 'react-icons/fi';
+import { FiArrowRight, FiCheck, FiDownload, FiGlobe, FiMenu, FiX, FiChevronDown, FiUser } from 'react-icons/fi';
 
 type NavItem = { label: string; href: string; exact?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -190,6 +190,15 @@ export const Header: React.FC = () => {
               ))}
             </div>
           </div>
+
+          <Link
+            href={`/${locale}/portal`}
+            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-white/10 xl:px-3 2xl:text-base"
+          >
+            <FiUser size={18} aria-hidden="true" />
+            <span className="hidden min-[400px]:inline">{t.login}</span>
+            <span className="sr-only min-[400px]:hidden">{t.login}</span>
+          </Link>
 
           <Link href={quoteHref(locale)} className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-wari-green px-4 py-2.5 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-wari-green-hover sm:inline-flex lg:px-3 xl:px-5 xl:py-3 xl:text-[15px] 2xl:px-6 2xl:py-4 2xl:text-[1.1rem]">
             {t.quoteCta}

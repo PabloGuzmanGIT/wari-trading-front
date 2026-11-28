@@ -2,6 +2,7 @@ import type { Locale } from '@/locales/translations';
 import { pages } from '@/locales/pages';
 import { Hero } from '@/components/Hero';
 import { AuthorityBar } from '@/components/AuthorityBar';
+import { WorkWithUs } from '@/components/WorkWithUs';
 import { CapacityChain } from '@/components/CapacityChain';
 import { ProductCards } from '@/components/ProductCards';
 import { MaquilaBanner } from '@/components/MaquilaBanner';
@@ -24,6 +25,7 @@ export default async function LocaleHomePage({
     <div className="flex flex-col">
       <Hero locale={locale} />
       <AuthorityBar locale={locale} />
+      <WorkWithUs locale={locale} />
       <OriginTeaser locale={locale} />
       <ProductCards locale={locale} />
       <CapacityChain locale={locale} />

@@ -16,6 +16,9 @@ const { from, to } = company.origin.corridor;
 
 export type NeedKey = "grain" | "processing" | "brand" | "sell" | "eudr";
 export type HeroHighlightKey = "origin" | "processing" | "quality" | "b2b";
+/** Perfiles del registro del portal (portal/register?rol=…). */
+export type DoorRole = "socio" | "volumen" | "final";
+export const DOOR_ROLES: readonly DoorRole[] = ["socio", "volumen", "final"];
 
 const es = {
   home: {
@@ -25,7 +28,8 @@ const es = {
       titleAccent: "café y cacao",
       subtitle: "Origen VRAEM, calidad consistente y capacidad de atención para mercados nacionales e internacionales.",
       primaryCta: "Solicitar cotización",
-      secondaryCta: "Conocer nuestros productos",
+      secondaryCta: "Vendo mi cosecha",
+      secondaryAnchor: "trabaja-con-nosotros",
       highlights: [
         { key: "origin", t: "Origen Peruano", d: "VRAEM - Ayacucho" },
         { key: "processing", t: "Procesamiento propio" },
@@ -102,6 +106,45 @@ const es = {
     quote: {
       title: "Cuéntanos qué necesitas",
       subtitle: "Respondemos en 24–72 h. Si prefieres, escríbenos por WhatsApp.",
+    },
+    doors: {
+      eyebrow: "Portal Wari",
+      title: "¿Cómo quieres trabajar con nosotros?",
+      subtitle: "Elige tu perfil y crea tu cuenta gratis. Se activa al instante.",
+      sellLabel: "Si vendes",
+      buyLabel: "Si compras",
+      more: "Ver qué incluye",
+      less: "Ver menos",
+      hasAccount: "¿Ya tienes cuenta?",
+      login: "Ingresar al portal",
+      coop: "¿Eres cooperativa y necesitas cumplir EUDR?",
+      coopCta: "Pide un diagnóstico gratuito",
+      items: [
+        {
+          rol: "socio",
+          t: "Vendo mi cosecha",
+          d: "Productores, socios y cooperativas de café y cacao.",
+          points: ["Pago al contado", "Balanza certificada", "Precio del día, cada mañana", "Registra tus lotes desde el celular"],
+          cta: "Registrarme como productor",
+          alt: "Prefiero que me llamen",
+        },
+        {
+          rol: "volumen",
+          t: "Compro por volumen",
+          d: "Exportadores, mayoristas e industria.",
+          points: ["Café pergamino y cacao seco en grano", "Lotes desde 1 TM", "Trazabilidad lista para EUDR", "Cotización en PDF, en S/ o USD"],
+          cta: "Crear cuenta de comprador",
+          alt: "Cotizar sin crear cuenta",
+        },
+        {
+          rol: "final",
+          t: "Producto final o maquila",
+          d: "Marcas, tiendas, cafeterías y chocolaterías.",
+          points: ["Café tostado y derivados de cacao", `Maquila desde ${p.coffeeRoasterKgBatch} kg`, "Tu propia marca (marca privada)", "Muestras pagadas de 1 a 5 kg"],
+          cta: "Crear cuenta de comprador",
+          alt: "Cotizar sin crear cuenta",
+        },
+      ] as { rol: DoorRole; t: string; d: string; points: string[]; cta: string; alt: string }[],
     },
   },
 
@@ -303,7 +346,8 @@ const en: typeof es = {
       titleAccent: "coffee and cocoa",
       subtitle: "VRAEM origin, consistent quality and the capacity to serve domestic and international markets.",
       primaryCta: "Request a quote",
-      secondaryCta: "Explore our products",
+      secondaryCta: "I sell my harvest",
+      secondaryAnchor: "trabaja-con-nosotros",
       highlights: [
         { key: "origin", t: "Peruvian origin", d: "VRAEM - Ayacucho" },
         { key: "processing", t: "In-house processing" },
@@ -380,6 +424,45 @@ const en: typeof es = {
     quote: {
       title: "Tell us what you need",
       subtitle: "We reply within 24–72 h. Prefer WhatsApp? Message us there.",
+    },
+    doors: {
+      eyebrow: "Wari portal",
+      title: "How would you like to work with us?",
+      subtitle: "Choose your profile and create a free account. It is active right away.",
+      sellLabel: "If you sell",
+      buyLabel: "If you buy",
+      more: "See what's included",
+      less: "Show less",
+      hasAccount: "Already have an account?",
+      login: "Sign in to the portal",
+      coop: "A cooperative that needs to comply with EUDR?",
+      coopCta: "Request a free assessment",
+      items: [
+        {
+          rol: "socio",
+          t: "I sell my harvest",
+          d: "Coffee and cocoa producers, partners and cooperatives.",
+          points: ["Cash payment", "Certified scale", "Daily price, every morning", "Register your lots from your phone"],
+          cta: "Register as a producer",
+          alt: "I'd rather get a call",
+        },
+        {
+          rol: "volumen",
+          t: "I buy in bulk",
+          d: "Exporters, wholesalers and industry.",
+          points: ["Parchment coffee and dried cocoa beans", "Lots from 1 MT", "EUDR-ready traceability", "PDF quotes in PEN or USD"],
+          cta: "Create a buyer account",
+          alt: "Get a quote without an account",
+        },
+        {
+          rol: "final",
+          t: "Finished product or toll processing",
+          d: "Brands, shops, cafés and chocolate makers.",
+          points: ["Roasted coffee and cocoa products", `Toll processing from ${p.coffeeRoasterKgBatch} kg`, "Your own brand (private label)", "Paid samples from 1 to 5 kg"],
+          cta: "Create a buyer account",
+          alt: "Get a quote without an account",
+        },
+      ] as { rol: DoorRole; t: string; d: string; points: string[]; cta: string; alt: string }[],
     },
   },
 

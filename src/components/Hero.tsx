@@ -57,7 +57,7 @@ export const Hero: React.FC<{ locale: Locale }> = ({ locale }) => {
               <FiArrowRight size={18} />
             </Link>
             <Link
-              href={`/${locale}#products`}
+              href={`/${locale}#${t.secondaryAnchor}`}
               className="inline-flex items-center justify-center rounded-lg border border-white/80 px-7 py-4 font-semibold 2xl:px-9 2xl:py-5 2xl:text-lg text-white no-underline transition-colors hover:bg-white/10"
             >
               {t.secondaryCta}

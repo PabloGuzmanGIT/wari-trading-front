@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FiCheck } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
@@ -25,13 +25,15 @@ const PROFILES: Record<Profile, { es: [string, string]; en: [string, string] }> 
   },
 };
 
-export default function RegisterPage() {
+function RegisterForm() {
   const locale = usePortalLocale();
   const es = locale === 'es';
   const router = useRouter();
   const { token, setSession, isLoading } = useAuth();
 
-  const [profile, setProfile] = useState<Profile | null>(null);
+  // Desde el home llega con ?rol=socio|volumen|final: perfil ya marcado (se puede cambiar).
+  const rol = useSearchParams()?.get('rol') ?? '';
+  const [profile, setProfile] = useState<Profile | null>(Object.hasOwn(PROFILES, rol) ? (rol as Profile) : null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -176,5 +178,13 @@ export default function RegisterPage() {
           )}
         </div>
     </PortalShell>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterForm />
+    </Suspense>
   );
 }
