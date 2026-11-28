@@ -4,6 +4,7 @@ import React from 'react';
 import { useParams } from 'next/navigation';
 import { company } from '@/lib/company';
 import { FaWhatsapp } from 'react-icons/fa';
+import { toLocale } from '@/locales/config';
 
 /**
  * Botón flotante de WhatsApp. Solo se renderiza si company.whatsapp está definido
@@ -11,13 +12,14 @@ import { FaWhatsapp } from 'react-icons/fa';
  */
 export const WhatsappButton: React.FC = () => {
   const params = useParams();
-  const locale = (params?.locale as 'es' | 'en') || 'es';
+  const locale = toLocale(String(params?.locale ?? ''));
 
   if (!company.whatsapp) return null;
 
+  // Japonés: el equipo atiende en inglés/español, así que el mensaje va en inglés.
   const text = locale === 'es'
     ? `Hola ${company.name}, quiero cotizar café / cacao.`
-    : `Hi ${company.name}, I'd like a quote for coffee / cocoa.`;
+    : `Hi ${company.name}, I'd like a quote for coffee / cocoa.${locale === 'ja' ? ' (from Japan)' : ''}`;
   const href = `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(text)}`;
 
   return (

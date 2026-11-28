@@ -14,6 +14,7 @@ import {
   TbTag, TbTruck, TbUser, TbUsersGroup, TbWorld,
 } from 'react-icons/tb';
 import { API_BASE_URL } from '@/lib/config';
+import { track } from '@/lib/analytics';
 
 type IconType = React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
 
@@ -43,9 +44,29 @@ export function parseVolumeTons(raw: string, defaultKg: boolean): number | null 
   const digits = match[0].replace(/,(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
   const value = parseFloat(digits);
   if (!Number.isFinite(value)) return null;
-  const inKg = /\bkg|kilo/.test(text) || (defaultKg && !/\b(tm|mt|t|ton)/.test(text));
+  const inKg = /\bkg|kilo|キロ/.test(text) || (defaultKg && !/\b(tm|mt|t|ton)|トン/.test(text));
   return inKg ? value / 1000 : value;
 }
+
+/**
+ * Mapa texto-ja → texto-en recorriendo ambos diccionarios del formulario en
+ * paralelo (mismas claves y mismo orden en las listas). Sirve para que una
+ * solicitud enviada desde /ja llegue al equipo comercial en inglés.
+ */
+function buildJaToEn(ja: unknown, en: unknown, map = new Map<string, string>()) {
+  if (typeof ja === 'string' && typeof en === 'string') map.set(ja, en);
+  else if (Array.isArray(ja) && Array.isArray(en)) ja.forEach((v, i) => buildJaToEn(v, en[i], map));
+  else if (ja && en && typeof ja === 'object' && typeof en === 'object') {
+    for (const k of Object.keys(ja)) buildJaToEn((ja as Record<string, unknown>)[k], (en as Record<string, unknown>)[k], map);
+  }
+  return map;
+}
+let jaToEn: Map<string, string> | null = null;
+const toTeamLanguage = (locale: Locale, v: string) => {
+  if (locale !== 'ja') return v;
+  jaToEn ??= buildJaToEn(translations.ja.contact, translations.en.contact);
+  return jaToEn.get(v) ?? v;
+};
 
 /**
  * Formulario comercial por tipo de solicitud. Solo muestra los campos del caso
@@ -94,22 +115,25 @@ export const ContactForm: React.FC<{
     }
     setStatus('submitting');
 
+    // Desde /ja todo se envía en inglés (etiquetas y opciones) para el equipo comercial.
+    const tr = (v: string) => toTeamLanguage(locale, v);
     const products = form.products
-      .map((p) => (wantsOther && p === otherOption ? form.otherProduct : p))
+      .map((p) => (wantsOther && p === otherOption ? form.otherProduct : tr(p)))
       .join(', ');
     const details: [string, string][] = [
-      [t.needLabel, t.needs[need]],
-      [t.phoneRequired, form.phone],
-      [t.product, products],
-      [volumeLabel, form.volume],
-      [t.grainState, form.grainState],
-      [t.commitment, form.commitment],
-      [t.incoterm, form.incoterm],
-      [t.ownGrain, form.ownGrain],
-      [t.frequency, form.frequency],
-      [t.members, form.members],
-      [isSell ? t.regionSell : t.region, form.region],
-      [isSell ? t.whenSell : t.when, form.when],
+      ...(locale === 'ja' ? ([['Site language', 'Japanese (/ja)']] as [string, string][]) : []),
+      [tr(t.needLabel), tr(t.needs[need])],
+      [tr(t.phoneRequired), form.phone],
+      [tr(t.product), products],
+      [tr(volumeLabel), form.volume],
+      [tr(t.grainState), tr(form.grainState)],
+      [tr(t.commitment), tr(form.commitment)],
+      [tr(t.incoterm), tr(form.incoterm)],
+      [tr(t.ownGrain), tr(form.ownGrain)],
+      [tr(t.frequency), tr(form.frequency)],
+      [tr(t.members), form.members],
+      [tr(isSell ? t.regionSell : t.region), form.region],
+      [tr(isSell ? t.whenSell : t.when), form.when],
     ];
     const header = details.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
 
@@ -122,14 +146,16 @@ export const ContactForm: React.FC<{
           email: form.email || null,
           company: form.company || null,
           // Quien vende su producción opera en Perú: no se le pide país.
-          country: isSell ? t.countries[0] : form.country,
-          product_interest: products ? `${t.needs[need]} · ${products}` : t.needs[need],
+          country: isSell ? tr(t.countries[0]) : tr(form.country),
+          product_interest: products ? `${tr(t.needs[need])} · ${products}` : tr(t.needs[need]),
           volume_tons: parseVolumeTons(form.volume, volumeInKg),
           message: form.message ? `${header}\n\n${form.message}` : header,
           website: form.website || null,
         }),
       });
       if (res.ok) {
+        // Conversión principal (sin datos personales): tipo de necesidad y país.
+        track('generate_lead', { lead_type: need, country: isSell ? 'PE' : form.country || undefined });
         setStatus('success');
         setForm(EMPTY);
       } else {
@@ -144,7 +170,7 @@ export const ContactForm: React.FC<{
     ? `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(
         locale === 'es'
           ? `Hola ${company.name}, quiero hablar sobre: ${t.needs[need]}.`
-          : `Hi ${company.name}, I'd like to talk about: ${t.needs[need]}.`,
+          : `Hi ${company.name}, I'd like to talk about: ${toTeamLanguage(locale, t.needs[need])}.${locale === 'ja' ? ' (from Japan)' : ''}`,
       )}`
     : null;
 
@@ -240,7 +266,7 @@ export const ContactForm: React.FC<{
 
                 <Row>
                   <Field label={`${t.name} *`} icon={TbUser}>
-                    <input type="text" required autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} className={INPUT} placeholder={locale === 'es' ? 'Tu nombre' : 'Your name'} />
+                    <input type="text" required autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} className={INPUT} placeholder={{ es: 'Tu nombre', en: 'Your name', ja: '山田 太郎' }[locale]} />
                   </Field>
                   {isSell ? (
                     <Field label={`${t.phoneRequired} *`} icon={TbPhone}>
@@ -248,7 +274,7 @@ export const ContactForm: React.FC<{
                     </Field>
                   ) : (
                     <Field label={`${t.email} *`} icon={TbMail}>
-                      <input type="email" required autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={INPUT} placeholder={locale === 'es' ? 'tu@empresa.com' : 'you@company.com'} />
+                      <input type="email" required autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={INPUT} placeholder={{ es: 'tu@empresa.com', en: 'you@company.com', ja: 'you@company.co.jp' }[locale]} />
                     </Field>
                   )}
                 </Row>
@@ -265,7 +291,7 @@ export const ContactForm: React.FC<{
                 ) : (
                   <Row>
                     <Field label={need === 'eudr' ? `${t.organization} *` : t.company} icon={TbBuildingCommunity}>
-                      <input type="text" required={need === 'eudr'} autoComplete="organization" value={form.company} onChange={(e) => set('company', e.target.value)} className={INPUT} placeholder={locale === 'es' ? 'Nombre de tu empresa' : 'Your company name'} />
+                      <input type="text" required={need === 'eudr'} autoComplete="organization" value={form.company} onChange={(e) => set('company', e.target.value)} className={INPUT} placeholder={{ es: 'Nombre de tu empresa', en: 'Your company name', ja: '株式会社〇〇' }[locale]} />
                     </Field>
                     <Field label={`${t.country} *`} icon={TbWorld}>
                       <Select required value={form.country} onChange={(v) => set('country', v)} placeholder={t.selectCountry} options={t.countries} />

@@ -1,5 +1,6 @@
 import { company } from "@/lib/company";
-import type { Locale } from "@/locales/translations";
+import type { Locale } from "@/locales/config";
+import { ja } from "@/locales/ja/pages";
 
 /**
  * Textos de las páginas del sitio (home y páginas internas).
@@ -572,7 +573,9 @@ const en: typeof es = {
   },
 };
 
-export const pages: Record<Locale, typeof es> = { es, en };
+export type PagesDict = typeof es;
+
+export const pages: Record<Locale, PagesDict> = { es, en, ja };
 
 /** Rutas del sitio (sin prefijo de idioma). */
 export const routes = {

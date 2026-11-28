@@ -3,11 +3,12 @@ import type { Locale } from '@/locales/translations';
 import { pages } from '@/locales/pages';
 import { company } from '@/lib/company';
 import { SanitarySeal } from '@/components/Section';
+import { BCP47 } from '@/locales/config';
 
 /** Cifras verificables. Un dato en null en company.ts no se muestra. */
 export const AuthorityBar: React.FC<{ locale: Locale }> = ({ locale }) => {
   const t = pages[locale].home.stats;
-  const fmt = (n: number) => n.toLocaleString(locale === 'es' ? 'es-PE' : 'en-US');
+  const fmt = (n: number) => n.toLocaleString(BCP47[locale]);
 
   const stats = [
     company.familyInTradeSince ? { v: String(company.familyInTradeSince), pre: t.since, l: t.family } : null,

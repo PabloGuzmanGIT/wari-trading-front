@@ -5,6 +5,7 @@ import { pageMetadata, toLocale } from '@/lib/seo';
 import { PageHeader, SanitarySeal, SectionHeading } from '@/components/Section';
 import { ContactForm } from '@/components/ContactForm';
 import { FiArrowRight, FiChevronDown } from 'react-icons/fi';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -29,6 +30,7 @@ export default async function MaquilaPage({ params }: Props) {
 
   return (
     <div className="flex flex-col">
+      <BreadcrumbJsonLd locale={locale} page="maquila" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
       <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle}>

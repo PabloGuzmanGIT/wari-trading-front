@@ -39,7 +39,8 @@ const sceneBand =
 
 export default async function OgImage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
-  const locale = raw === 'en' ? 'en' : 'es';
+  // ImageResponse no trae fuente japonesa (saldría como cuadros): ja usa el texto en inglés.
+  const locale = raw === 'es' ? 'es' : 'en';
 
   return new ImageResponse(
     (

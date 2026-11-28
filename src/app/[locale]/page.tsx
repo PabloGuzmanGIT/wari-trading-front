@@ -9,6 +9,7 @@ import { OriginTeaser } from '@/components/OriginTeaser';
 import { EudrTeaser } from '@/components/EudrTeaser';
 import { MarketTeaser } from '@/components/MarketTeaser';
 import { ContactForm } from '@/components/ContactForm';
+import { toLocale } from '@/locales/config';
 
 export default async function LocaleHomePage({
   params,
@@ -16,7 +17,7 @@ export default async function LocaleHomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale: raw } = await params;
-  const locale: Locale = raw === 'en' ? 'en' : 'es';
+  const locale: Locale = toLocale(raw);
   const t = pages[locale].home.quote;
 
   return (
@@ -27,7 +28,8 @@ export default async function LocaleHomePage({
       <ProductCards locale={locale} />
       <CapacityChain locale={locale} />
       <MaquilaBanner locale={locale} />
-      <EudrTeaser locale={locale} />
+      {/* Dirigido a cooperativas peruanas: no aplica al comprador japonés. */}
+      {locale !== 'ja' && <EudrTeaser locale={locale} />}
       <MarketTeaser locale={locale} />
       <section className="section-padding bg-white">
         <ContactForm locale={locale} title={t.title} subtitle={t.subtitle} />

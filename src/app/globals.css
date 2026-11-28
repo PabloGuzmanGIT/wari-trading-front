@@ -10,7 +10,7 @@
 
 @theme {
   --font-headings: var(--font-outfit), sans-serif;
-  --font-body: var(--font-inter), sans-serif;
+  --font-body: var(--font-inter), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
 
   /* Rediseño B2B: colores tomados del render aprobado (Header + Hero) */
   --color-wari-navy: #0b223c;
@@ -67,8 +67,9 @@
   --text-light: #fbfbfa;
 
   --transition-smooth: all 0.2s ease;
-  --font-family-headings: var(--font-outfit), sans-serif;
-  --font-family-body: var(--font-inter), sans-serif;
+  /* Fuentes Latin-only; kana/kanji caen a la fuente japonesa del sistema. */
+  --font-family-headings: var(--font-outfit), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  --font-family-body: var(--font-inter), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
 
   /* Safe area */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -307,3 +308,7 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-track { background: #f1f5f9; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Japonés: sin tracking negativo ni mayúsculas forzadas, interlineado más amplio. */
+:lang(ja) body { line-height: 1.75; word-break: normal; line-break: strict; }
+:lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { letter-spacing: 0; line-height: 1.3; }

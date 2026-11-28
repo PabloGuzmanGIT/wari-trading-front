@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { FiTrendingUp, FiRefreshCw } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
+import { toLocale } from '@/locales/config';
 
 interface MarketPrices {
   cacao_international: number;
@@ -17,7 +18,8 @@ interface MarketPrices {
 export const PriceTicker: React.FC = () => {
   const params = useParams();
   const rawLocale = params?.locale as string;
-  const locale = (rawLocale === 'es' || rawLocale === 'en') ? rawLocale : 'es';
+  const locale = toLocale(rawLocale ?? '');
+  const ui = { es: { source: 'Fuente: ICE', refresh: 'Refrescar Precios' }, en: { source: 'Source: ICE', refresh: 'Refresh Prices' }, ja: { source: '出典：ICE', refresh: '価格を更新' } }[locale];
   const t = translations[locale].hero;
 
   const [prices, setPrices] = useState<MarketPrices | null>(null);
@@ -98,14 +100,14 @@ export const PriceTicker: React.FC = () => {
       {prices && (
         <div className="hidden md:flex items-center px-4 border-l border-slate-800 text-[10px] text-slate-400 gap-2 whitespace-nowrap h-full">
           <span>
-            {t.tickerUpdated}: {formatTime(prices.last_updated)} | {locale === 'es' ? 'Fuente: ICE' : 'Source: ICE'}
+            {t.tickerUpdated}: {formatTime(prices.last_updated)} | {ui.source}
           </span>
           <button
             onClick={() => fetchPrices(true)}
             disabled={refreshing}
             className={`hover:text-white transition-colors cursor-pointer ${refreshing ? 'animate-spin' : ''}`}
-            title={locale === 'es' ? 'Refrescar Precios' : 'Refresh Prices'}
-            aria-label={locale === 'es' ? 'Refrescar Precios' : 'Refresh Prices'}
+            title={ui.refresh}
+            aria-label={ui.refresh}
           >
             <FiRefreshCw size={12} />
           </button>

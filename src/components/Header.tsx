@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { routes, quoteHref } from '@/locales/pages';
 import { company } from '@/lib/company';
@@ -10,12 +10,7 @@ import { FiArrowRight, FiCheck, FiDownload, FiGlobe, FiMenu, FiX, FiChevronDown 
 
 type NavItem = { label: string; href: string; exact?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
-type Lang = 'es' | 'en';
-
-const LANGS: { code: Lang; label: string }[] = [
-  { code: 'es', label: 'Español' },
-  { code: 'en', label: 'English' },
-];
+import { LOCALES, LOCALE_LABEL, LOCALE_SHORT, toLocale, type Locale } from '@/locales/config';
 
 /** Marca «Cumbre» (la misma de icon.svg), sin el fondo. */
 const BrandMark: React.FC = () => (
@@ -29,11 +24,10 @@ const BrandMark: React.FC = () => (
 export const Header: React.FC = () => {
   const params = useParams();
   const rawLocale = params?.locale as string;
-  const locale: Lang = (rawLocale === 'es' || rawLocale === 'en') ? rawLocale : 'es';
+  const locale: Locale = toLocale(rawLocale ?? '');
   const t = translations[locale].nav;
 
   const pathname = usePathname() || '';
-  const router = useRouter();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -78,12 +72,11 @@ export const Header: React.FC = () => {
     }
   };
 
-  const changeLocale = (newLocale: Lang) => {
-    setLangOpen(false);
-    if (newLocale === locale) return;
+  /** Misma ruta en otro idioma. Son <a href> reales para que Google los siga. */
+  const localeHref = (code: Locale) => {
     const pathParts = pathname.split('/');
-    pathParts[1] = newLocale;
-    router.push(pathParts.join('/'));
+    pathParts[1] = code;
+    return pathParts.join('/') || `/${code}`;
   };
 
   const L = (path: string) => `/${locale}${path}`;
@@ -134,7 +127,7 @@ export const Header: React.FC = () => {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-3.5 lg:flex xl:gap-7 2xl:gap-12" aria-label={locale === 'es' ? 'Principal' : 'Main'}>
+        <nav className="hidden items-center gap-3.5 lg:flex xl:gap-7 2xl:gap-12" aria-label={{ es: 'Principal', en: 'Main', ja: 'メインメニュー' }[locale]}>
           {nav.map((item) =>
             'items' in item ? (
               <div key={item.label} className="group relative">
@@ -172,29 +165,30 @@ export const Header: React.FC = () => {
               onClick={() => setLangOpen((open) => !open)}
               aria-haspopup="true"
               aria-expanded={langOpen}
-              aria-label={locale === 'es' ? 'Cambiar idioma' : 'Change language'}
+              aria-label={{ es: 'Cambiar idioma', en: 'Change language', ja: '言語を切り替える' }[locale]}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10 xl:px-3 2xl:text-base"
             >
               <FiGlobe size={20} />
-              {locale.toUpperCase()}
+              {LOCALE_SHORT[locale]}
               <FiChevronDown size={15} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
             </button>
-            {langOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-40 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                {LANGS.map(({ code, label }) => (
-                  <button
-                    key={code}
-                    type="button"
-                    lang={code}
-                    onClick={() => changeLocale(code)}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${code === locale ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50'}`}
-                  >
-                    {label}
-                    {code === locale && <FiCheck size={15} />}
-                  </button>
-                ))}
-              </div>
-            )}
+            {/* Siempre en el HTML (oculto si está cerrado) para que los enlaces sean rastreables. */}
+            <div className={`absolute right-0 top-full z-50 mt-2 w-40 rounded-xl border border-slate-200 bg-white p-2 shadow-xl ${langOpen ? '' : 'hidden'}`}>
+              {LOCALES.map((code) => (
+                <Link
+                  key={code}
+                  href={localeHref(code)}
+                  hrefLang={code}
+                  lang={code}
+                  onClick={() => setLangOpen(false)}
+                  aria-current={code === locale ? 'true' : undefined}
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium no-underline transition-colors ${code === locale ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50'}`}
+                >
+                  {LOCALE_LABEL[code]}
+                  {code === locale && <FiCheck size={15} />}
+                </Link>
+              ))}
+            </div>
           </div>
 
           <Link href={quoteHref(locale)} className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-wari-green px-4 py-2.5 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-wari-green-hover sm:inline-flex lg:px-3 xl:px-5 xl:py-3 xl:text-[15px] 2xl:px-6 2xl:py-4 2xl:text-[1.1rem]">

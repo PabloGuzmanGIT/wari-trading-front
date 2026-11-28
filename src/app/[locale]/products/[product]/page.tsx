@@ -7,6 +7,7 @@ import { PageHeader, SanitarySeal } from '@/components/Section';
 import { SpecTable } from '@/components/SpecSheets';
 import { ContactForm } from '@/components/ContactForm';
 import { FiArrowRight, FiCheck } from 'react-icons/fi';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 const PRODUCTS = ['coffee', 'cocoa', 'derivatives'] as const;
 type Product = (typeof PRODUCTS)[number];
@@ -39,6 +40,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="flex flex-col">
+      <BreadcrumbJsonLd locale={locale} page={product} />
       <PageHeader eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle}>
         <div className="flex flex-col sm:flex-row gap-3">
           <Link href={quoteHref(locale, quoteNeed)} className="btn-primary no-underline justify-center">

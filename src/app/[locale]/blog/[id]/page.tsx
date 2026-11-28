@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { FiCalendar, FiUser, FiArrowLeft, FiTag } from 'react-icons/fi';
 import { API_INTERNAL_URL } from '@/lib/config';
 import { SITE_URL, company } from '@/lib/company';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
+import { OG_LOCALE, contentLocale, toLocale } from '@/locales/config';
 
 interface BlogPost {
   id: number;
@@ -18,7 +21,7 @@ interface BlogPost {
 }
 
 interface Props {
-  params: Promise<{ locale: 'es' | 'en'; id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }
 
 async function getPost(id: string, locale: string): Promise<BlogPost | null> {
@@ -34,18 +37,27 @@ async function getPost(id: string, locale: string): Promise<BlogPost | null> {
   }
 }
 
+const UI = {
+  es: { notFound: 'Artículo no encontrado', back: 'Volver al Listado', secondary: 'Imagen Secundaria', field: 'Fotografía de campo.' },
+  en: { notFound: 'Article not found', back: 'Back to Blog', secondary: 'Secondary Image', field: 'Field photograph.' },
+  ja: { notFound: '記事が見つかりません', back: '一覧に戻る', secondary: '関連画像', field: '現地写真。' },
+} as const;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, id } = await params;
-  const post = await getPost(id, locale);
+  const { locale: raw, id } = await params;
+  const locale = toLocale(raw);
+  // Los posts solo existen en es/en: /ja/blog/:id muestra la versión en inglés.
+  const content = contentLocale(locale);
+  const post = await getPost(id, content);
   if (!post) {
-    return { title: company.name };
+    return { title: UI[locale].notFound, robots: { index: false } };
   }
 
-  const url = `${SITE_URL}/${locale}/blog/${post.id}`;
-  const title = `${post.title} | ${company.name}`;
-
+  // Canonical siempre a la URL del idioma real del contenido (/ja → /en).
+  const url = `${SITE_URL}/${content}/blog/${post.id}`;
   return {
-    title,
+    title: post.title,
+    ...(locale === 'ja' ? { robots: { index: false, follow: true } } : {}),
     description: post.summary,
     // Sin hreflang a propósito: cada post es una fila con id + locale propios
     // (backend: blog_posts). No hay forma fiable de mapear el id de la versión ES
@@ -56,6 +68,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: post.summary,
       url,
       type: 'article',
+      siteName: company.name,
+      locale: OG_LOCALE[content],
       publishedTime: post.date,
       authors: [post.author],
       images: [{ url: post.cover_image, width: 1200, height: 630, alt: post.title }],
@@ -71,22 +85,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetailPage({ params }: Props) {
   const { locale: rawLocale, id } = await params;
-  const locale: 'es' | 'en' = (rawLocale === 'es' || rawLocale === 'en') ? rawLocale : 'es';
-  const isEs = locale === 'es';
-  const post = await getPost(id, locale);
+  const locale = toLocale(rawLocale);
+  const ui = UI[locale];
+  const post = await getPost(id, contentLocale(locale));
 
-  if (!post) {
-    return (
-      <div className="section-padding bg-slate-50 flex-grow min-h-screen flex flex-col items-center justify-center gap-4">
-        <p className="text-slate-500 text-sm italic">{isEs ? 'Artículo no encontrado.' : 'Article not found.'}</p>
-        <Link href={`/${locale}/blog`} className="btn-primary !text-xs !py-2 !px-4 no-underline">
-          {isEs ? 'Volver al Blog' : 'Back to Blog'}
-        </Link>
-      </div>
-    );
-  }
+  if (!post) notFound();
 
-  const url = `${SITE_URL}/${locale}/blog/${post.id}`;
+  const url = `${SITE_URL}/${contentLocale(locale)}/blog/${post.id}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -105,6 +110,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
   return (
     <article className="section-padding bg-slate-50 flex-grow min-h-screen">
+      <BreadcrumbJsonLd locale={locale} page="market" extra={[post.title, `/blog/${post.id}`]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -117,7 +123,7 @@ export default async function BlogDetailPage({ params }: Props) {
           className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold mb-8 cursor-pointer no-underline"
         >
           <FiArrowLeft />
-          {isEs ? 'Volver al Listado' : 'Back to Blog'}
+          {ui.back}
         </Link>
 
         {/* Categoria Badge */}
@@ -164,12 +170,12 @@ export default async function BlogDetailPage({ params }: Props) {
             <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden shadow-md max-w-xl mx-auto border border-slate-200">
               <img
                 src={post.secondary_image}
-                alt={`${post.title} - ${isEs ? 'Imagen Secundaria' : 'Secondary Image'}`}
+                alt={`${post.title} - ${ui.secondary}`}
                 className="w-full h-full object-cover"
               />
             </div>
             <p className="text-[10px] text-center text-slate-400 italic mt-2">
-              {isEs ? `Fotografía de campo. ${company.name}` : `Field photograph. ${company.name}`}
+              {`${ui.field} ${company.name}`}
             </p>
           </div>
         )}

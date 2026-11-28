@@ -1,17 +1,55 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import "../globals.css";
+import { AuthProvider } from "@/context/AuthContext";
+import { PwaRegister } from "@/components/PwaRegister";
+import { Analytics } from "@/components/Analytics";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PriceTicker } from "@/components/PriceTicker";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { WhatsappButton } from "@/components/WhatsappButton";
-import { HtmlLang } from "@/components/HtmlLang";
 import { SITE_URL, company, sameAs } from "@/lib/company";
-import type { Locale } from "@/locales/translations";
+import { LOCALES, OG_LOCALE, BCP47, toLocale, type Locale } from "@/locales/config";
+import { languageAlternates, robotsFor } from "@/lib/seo";
+
+// Este es el layout raíz (patrón oficial de i18n de Next 16: app/[lang]/layout).
+// Así <html lang> sale correcto desde el servidor en /es y /en, sin depender de JS.
+// La raíz "/" la resuelve proxy.ts redirigiendo al idioma del navegador.
+
+// Fuentes alojadas en el repo: con next/font/google el build dependía de la
+// descarga desde Google y fallaba de forma intermitente en Railway.
+const outfit = localFont({
+  src: "../fonts/outfit-latin-wght-normal.woff2",
+  variable: "--font-outfit",
+  weight: "100 900",
+  display: "swap",
+});
+
+const inter = localFont({
+  src: "../fonts/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+});
+
+// Verificación de Google Search Console vía token (alternativa al TXT DNS).
+// Variable de entorno GOOGLE_SITE_VERIFICATION en Railway (solo el valor del token).
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Los márgenes seguros (notch, barra de gestos) se manejan con env(safe-area-inset-*) en globals.css
+  viewportFit: "cover",
+  // La franja superior (ticker) es azul oscuro; la barra de estado combina en modo standalone.
+  themeColor: "#0f172a",
+};
 
 // Prerenderiza /es y /en en build (no hay cookies()/headers() en el árbol).
 // Las rutas hijas que consultan la API (blog) siguen siendo dinámicas/ISR.
 export function generateStaticParams() {
-  return [{ locale: "es" }, { locale: "en" }];
+  return LOCALES.map((locale) => ({ locale }));
 }
 
 const KEYWORDS = {
@@ -28,36 +66,39 @@ const KEYWORDS = {
     "toll roasting Peru", "cocoa toll processing Peru", "private label chocolate Peru",
     "cocoa liquor supplier Peru", "VRAEM coffee and cocoa", "EUDR traceability Peru",
   ],
+  ja: [
+    "ペルー コーヒー 生豆", "ペルー産 カカオ豆", "カカオ豆 輸入 ペルー", "生豆 卸 ペルー",
+    "スペシャルティコーヒー 生豆 ペルー", "カカオマス 受託加工", "コーヒー 受託焙煎 ペルー",
+    "チョコレート OEM ペルー", "EUDR 対応 カカオ", "VRAEM コーヒー",
+  ],
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale: raw } = await params;
-  const isEs = raw !== "en";
-  const locale: Locale = isEs ? "es" : "en";
+  const locale = toLocale((await params).locale);
   const title = `${company.name} | ${company.tagline[locale]}`;
   const description = company.metaDescription[locale];
   const url = `${SITE_URL}/${locale}`;
 
   return {
-    title: { absolute: title },
+    metadataBase: new URL(SITE_URL),
+    // `default` para la home; las páginas internas devuelven solo su título y
+    // la plantilla agrega la marca (antes `absolute` anulaba la plantilla).
+    title: { default: title, template: `%s | ${company.name}` },
     description,
     keywords: KEYWORDS[locale],
+    robots: robotsFor(locale),
     applicationName: company.name,
     authors: [{ name: company.legalName }],
     alternates: {
       canonical: url,
-      languages: {
-        es: `${SITE_URL}/es`,
-        en: `${SITE_URL}/en`,
-        "x-default": `${SITE_URL}/es`,
-      },
+      languages: languageAlternates(""),
     },
     openGraph: {
       title,
       description,
       url,
       siteName: company.name,
-      locale: isEs ? "es_PE" : "en_US",
+      locale: OG_LOCALE[locale],
       type: "website",
     },
     twitter: {
@@ -65,6 +106,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title,
       description,
     },
+    ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
   };
 }
 
@@ -75,8 +117,7 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  const { locale: raw } = await params;
-  const locale: Locale = raw === "en" ? "en" : "es";
+  const locale: Locale = toLocale((await params).locale);
 
   const org = {
     "@type": "Organization",
@@ -84,7 +125,8 @@ export default async function LocaleLayout({
     name: company.legalName,
     alternateName: company.name,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon-512.png`,
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
+    image: `${SITE_URL}/${locale}/opengraph-image`,
     description: company.description[locale],
     email: company.email.general,
     ...(company.phone ? { telephone: company.phone } : {}),
@@ -127,12 +169,28 @@ export default async function LocaleLayout({
     ...(sameAs.length ? { sameAs } : {}),
   };
 
+  // Oficina / planta física en Ayacucho: refuerza la entidad local en Google
+  // (se complementa con el Google Business Profile cuando exista).
+  const localBusiness = {
+    "@type": "LocalBusiness",
+    "@id": `${SITE_URL}/#ayacucho`,
+    name: company.name,
+    url: `${SITE_URL}/${locale}`,
+    image: `${SITE_URL}/${locale}/opengraph-image`,
+    ...(company.phone ? { telephone: company.phone } : {}),
+    email: company.email.general,
+    address: org.address,
+    ...(company.geo ? { geo: { "@type": "GeoCoordinates", latitude: company.geo.lat, longitude: company.geo.lng } } : {}),
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+
   const website = {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: company.name,
-    inLanguage: [locale === "es" ? "es-PE" : "en-US"],
+    inLanguage: [BCP47[locale]],
     publisher: { "@id": `${SITE_URL}/#organization` },
   };
 
@@ -183,20 +241,25 @@ export default async function LocaleLayout({
         : `Own sanitary-licensed plant in Ayacucho. Coffee roasting from ${company.plant.coffeeRoasterKgBatch} kg; cocoa roasting (${company.plant.cocoaRoasterKgBatch} kg/batch), nibs, liquor, paste and chocolate from ${company.plant.refinerKgBatch} kg. Partner plants for hulling, cocoa powder, packaging and volume.`,
   };
 
-  const jsonLd = { "@context": "https://schema.org", "@graph": [org, website, ...products, service] };
+  const jsonLd = { "@context": "https://schema.org", "@graph": [org, localBusiness, website, ...products, service] };
 
   return (
-    <>
-      <HtmlLang locale={locale} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="sticky top-0 z-50 w-full">
-        <PriceTicker />
-        <Header />
-      </div>
-      <main className="flex-grow flex flex-col">{children}</main>
-      <WhatsappButton />
-      <BottomTabBar />
-      <Footer />
-    </>
+    <html lang={locale} className={`${outfit.variable} ${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#fbfbfa] text-[#14181a]">
+        <AuthProvider>
+          <PwaRegister />
+          <Analytics locale={locale} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <div className="sticky top-0 z-50 w-full">
+            <PriceTicker />
+            <Header />
+          </div>
+          <main className="flex-grow flex flex-col">{children}</main>
+          <WhatsappButton />
+          <BottomTabBar />
+          <Footer />
+        </AuthProvider>
+      </body>
+    </html>
   );
 }

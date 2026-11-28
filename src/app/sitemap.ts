@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { API_INTERNAL_URL, SITE_URL } from '@/lib/config';
+import { INDEXABLE_LOCALES } from '@/locales/config';
+import { languageAlternates } from '@/lib/seo';
 
-const LOCALES = ['es', 'en'] as const;
+// /ja entra solo cuando JA_INDEXABLE=true (tras la revisión nativa).
 const STATIC_ROUTES = [
   '', '/products/coffee', '/products/cocoa', '/products/derivatives',
   '/maquila', '/private-label', '/traceability', '/origin', '/about', '/quote', '/blog',
@@ -31,23 +33,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Cada idioma va como <loc> propio con sus alternates (Google pide que cada
   // URL del grupo hreflang esté en el sitemap, no solo como alternate).
   for (const route of STATIC_ROUTES) {
-    for (const locale of LOCALES) {
+    for (const locale of INDEXABLE_LOCALES) {
       entries.push({
         url: `${SITE_URL}/${locale}${route}`,
         changeFrequency: route === '' ? 'weekly' : route === '/blog' ? 'daily' : 'monthly',
         priority: route === '' ? 1 : route === '/maquila' || route.startsWith('/products') ? 0.9 : 0.7,
-        alternates: {
-          languages: {
-            es: `${SITE_URL}/es${route}`,
-            en: `${SITE_URL}/en${route}`,
-            'x-default': `${SITE_URL}/es${route}`,
-          },
-        },
+        alternates: { languages: languageAlternates(route) },
       });
     }
   }
 
-  for (const locale of LOCALES) {
+  // Las notas de mercado solo existen en es/en.
+  for (const locale of ['es', 'en'] as const) {
     const posts = await getBlogPosts(locale);
     for (const post of posts) {
       entries.push({

@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/locales/translations';
+import { contentLocale } from '@/locales/config';
 import { pages, routes } from '@/locales/pages';
 import { getPosts } from '@/lib/blog';
 import { SectionHeading } from '@/components/Section';
@@ -8,7 +9,8 @@ import { FiArrowRight, FiTrendingUp } from 'react-icons/fi';
 
 export async function MarketTeaser({ locale }: { locale: Locale }) {
   const t = pages[locale].home.market;
-  const posts = (await getPosts(locale)).slice(0, 3);
+  // Las notas solo existen en es/en: en /ja se muestran las de inglés.
+  const posts = (await getPosts(contentLocale(locale))).slice(0, 3);
 
   return (
     <section className="section-padding bg-[#fbfbfa]">

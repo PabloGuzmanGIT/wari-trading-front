@@ -5,6 +5,7 @@ import { pageMetadata, toLocale } from '@/lib/seo';
 import { PageHeader, SanitarySeal, SectionHeading } from '@/components/Section';
 import { ContactForm } from '@/components/ContactForm';
 import { FiArrowRight } from 'react-icons/fi';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -22,6 +23,7 @@ export default async function PrivateLabelPage({ params }: Props) {
 
   return (
     <div className="flex flex-col">
+      <BreadcrumbJsonLd locale={locale} page="privateLabel" />
       <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle}>
         <Link href={quoteHref(locale, 'brand')} className="btn-primary no-underline">
           {t.cta} <FiArrowRight />

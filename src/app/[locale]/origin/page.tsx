@@ -8,6 +8,7 @@ import { media } from '@/lib/media';
 import { pageMetadata, toLocale } from '@/lib/seo';
 import { FiArrowRight } from 'react-icons/fi';
 import { TbBox, TbCalendarCheck, TbChartLine, TbCoffee, TbCoins, TbHeartHandshake, TbLeaf, TbScale } from 'react-icons/tb';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -33,6 +34,7 @@ export default async function OriginPage({ params }: Props) {
 
   return (
     <div className="flex flex-col bg-[#f8f8f4]">
+      <BreadcrumbJsonLd locale={locale} page="origin" />
       <section className="relative isolate overflow-hidden bg-wari-navy text-white">
         <Image
           src={media.ORIGIN_HERO.src}

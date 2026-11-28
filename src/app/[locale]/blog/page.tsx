@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { translations } from '@/locales/translations';
+import { SITE_URL } from '@/lib/company';
+import { contentLocale } from '@/locales/config';
 import { FiCalendar, FiUser, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import { API_INTERNAL_URL } from '@/lib/config';
-import { SITE_URL, company } from '@/lib/company';
+import { pageMetadata, toLocale } from '@/lib/seo';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 interface BlogPost {
   id: number;
@@ -17,7 +19,7 @@ interface BlogPost {
 }
 
 interface Props {
-  params: Promise<{ locale: 'es' | 'en' }>;
+  params: Promise<{ locale: string }>;
 }
 
 async function getPosts(locale: string): Promise<BlogPost[]> {
@@ -33,45 +35,43 @@ async function getPosts(locale: string): Promise<BlogPost[]> {
   }
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const isEs = locale === 'es';
-  const title = isEs
-    ? `Notas de mercado | ${company.name}`
-    : `Market notes | ${company.name}`;
-  const description = isEs
-    ? 'Precios del café y cacao en el VRAEM, calendario de cosecha, EUDR y cómo compramos en origen.'
-    : 'VRAEM coffee and cocoa prices, harvest calendar, EUDR, and how we buy at origin.';
-  const url = `${SITE_URL}/${locale}/blog`;
-  // Sin esto, al definir `openGraph` propio esta página pierde la imagen
-  // heredada de [locale]/opengraph-image.tsx y comparte sin miniatura.
-  const images = [{ url: `${SITE_URL}/${locale}/opengraph-image`, width: 1200, height: 630, alt: company.name }];
+const UI = {
+  es: {
+    title: 'Notas de mercado',
+    desc: 'Precios del café y cacao en el VRAEM, calendario de cosecha, EUDR y cómo compramos en origen.',
+    back: 'Volver a Inicio', more: 'Leer Más', empty: 'No hay posts de blog registrados.', note: '',
+  },
+  en: {
+    title: 'Market notes',
+    desc: 'VRAEM coffee and cocoa prices, harvest calendar, EUDR, and how we buy at origin.',
+    back: 'Back Home', more: 'Read More', empty: 'No blog posts registered.', note: '',
+  },
+  ja: {
+    title: 'マーケットノート',
+    desc: 'VRAEM のコーヒー・カカオ価格、収穫カレンダー、EUDR、産地での買付について。',
+    back: 'ホームに戻る', more: '続きを読む', empty: 'まだ記事はありません。',
+    note: 'マーケットノートは英語で公開しています。',
+  },
+} as const;
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: url,
-      languages: {
-        es: `${SITE_URL}/es/blog`,
-        en: `${SITE_URL}/en/blog`,
-        'x-default': `${SITE_URL}/es/blog`,
-      },
-    },
-    openGraph: { title, description, url, type: 'website', images },
-    twitter: { card: 'summary_large_image', title, description, images },
-  };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = toLocale((await params).locale);
+  const meta = pageMetadata(locale, '/blog', UI[locale].title, UI[locale].desc);
+  // /ja/blog muestra las notas en inglés: canonical a /en/blog y fuera del índice.
+  if (locale === 'ja') {
+    return { ...meta, robots: { index: false, follow: true }, alternates: { canonical: `${SITE_URL}/en/blog` } };
+  }
+  return meta;
 }
 
 export default async function BlogListingPage({ params }: Props) {
-  const { locale: rawLocale } = await params;
-  const locale: 'es' | 'en' = (rawLocale === 'es' || rawLocale === 'en') ? rawLocale : 'es';
-  const isEs = locale === 'es';
-  const t = translations[locale];
-  const posts = await getPosts(locale);
+  const locale = toLocale((await params).locale);
+  const ui = UI[locale];
+  const posts = await getPosts(contentLocale(locale));
 
   return (
     <div className="section-padding bg-slate-50 flex-grow min-h-screen">
+      <BreadcrumbJsonLd locale={locale} page="market" />
       <div className="container max-w-5xl">
 
         {/* Back Link */}
@@ -80,19 +80,18 @@ export default async function BlogListingPage({ params }: Props) {
           className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold mb-8 cursor-pointer no-underline"
         >
           <FiArrowLeft />
-          {isEs ? 'Volver a Inicio' : 'Back Home'}
+          {ui.back}
         </Link>
 
         {/* Header */}
         <div className="mb-12 text-center md:text-left">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
-            {t.nav.blog}
+            {ui.title}
           </h1>
           <p className="text-slate-500 text-sm sm:text-base max-w-2xl">
-            {isEs
-              ? 'Precios del café y cacao en el VRAEM, calendario de cosecha, EUDR y cómo compramos en origen.'
-              : 'VRAEM coffee and cocoa prices, harvest calendar, EUDR, and how we buy at origin.'}
+            {ui.desc}
           </p>
+          {ui.note && <p className="mt-2 text-xs text-slate-500">{ui.note}</p>}
         </div>
 
         {posts.length > 0 ? (
@@ -141,7 +140,7 @@ export default async function BlogListingPage({ params }: Props) {
                     href={`/${locale}/blog/${post.id}`}
                     className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer no-underline pl-0.5"
                   >
-                    {isEs ? 'Leer Más' : 'Read More'}
+                    {ui.more}
                     <FiArrowRight className="transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
@@ -150,7 +149,7 @@ export default async function BlogListingPage({ params }: Props) {
           </div>
         ) : (
           <div className="text-center p-12 bg-white rounded-3xl border border-slate-100 text-slate-500 italic text-sm">
-            {isEs ? 'No hay posts de blog registrados.' : 'No blog posts registered.'}
+            {ui.empty}
           </div>
         )}
 

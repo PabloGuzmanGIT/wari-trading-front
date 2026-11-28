@@ -7,10 +7,11 @@ import { translations } from '@/locales/translations';
 import { routes } from '@/locales/pages';
 import { company, sameAs, emailFor } from '@/lib/company';
 import { FiPhone, FiMapPin, FiFileText, FiMail } from 'react-icons/fi';
+import { toLocale } from '@/locales/config';
 
 export const Footer: React.FC = () => {
   const params = useParams();
-  const locale = (params?.locale as 'es' | 'en') || 'es';
+  const locale = toLocale(String(params?.locale ?? ''));
   const t = translations[locale].footer;
   const nav = translations[locale].nav;
   const siteLinks = [

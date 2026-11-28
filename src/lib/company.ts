@@ -1,3 +1,4 @@
+import type { Locale } from '@/locales/config';
 /**
  * FUENTE DE VERDAD de la identidad de la empresa.
  *
@@ -39,16 +40,19 @@ export const company = {
   tagline: {
     es: 'Café y cacao del VRAEM: acopio, maquila y producto terminado',
     en: 'Coffee and cocoa from Peru’s VRAEM: sourcing, toll processing and finished product',
+    ja: 'ペルー VRAEM 産コーヒー・カカオ｜生豆・カカオ豆の供給、受託加工、OEM',
   },
   /** Meta description corta (≤160 caracteres) para el home; la larga va en JSON-LD y llms.txt. */
   metaDescription: {
     es: 'Café pergamino, café de exportación y cacao del VRAEM. Maquila con planta propia con habilitación sanitaria, desde 5 kg hasta 500 TM al año.',
     en: 'Parchment, export-grade coffee and cocoa from Peru’s VRAEM. Toll processing in our sanitary-licensed plant, from 5 kg up to 500 MT a year.',
+    ja: 'ペルー VRAEM 産のパーチメント・輸出用コーヒー（生豆 FOB カヤオ）とカカオ豆。衛生許可取得の自社工場で 5 kg から受託加工、年間最大 500 トン供給。',
   },
   /** Descripción declarativa y factual (se usa en JSON-LD y llms.txt — clave para GEO). */
   description: {
     es: 'Empresa familiar peruana (VRAEM, Ayacucho) dedicada al acopio y la comercialización de café pergamino, café de exportación y cacao (CCN-51 y corriente), y al procesamiento de café y cacao por encargo. La familia opera en café y cacao desde 1970; la empresa se constituyó en 2010. Abastece hasta 500 TM al año desde una red de 10 puntos de acopio entre Puerto Ene y Villa Virgen. Cuenta con planta propia con habilitación sanitaria (tostado de café y cacao, descascarillado, nibs, licor, pasta y chocolate) y trabaja con plantas aliadas para pilado, polvo de cacao, empaque y pedidos de volumen.',
     en: 'Peruvian family business (VRAEM, Ayacucho) sourcing and trading parchment coffee, export-grade coffee and cocoa (CCN-51 and common bean), and toll processing coffee and cocoa. The family has worked in coffee and cocoa since 1970; the company was incorporated in 2010. Supplies up to 500 MT per year through a network of 10 buying points between Puerto Ene and Villa Virgen. Runs its own sanitary-licensed plant (coffee and cocoa roasting, winnowing, nibs, liquor, paste and chocolate) and works with partner plants for hulling, cocoa powder, packaging and volume orders.',
+    ja: 'ペルー・アヤクーチョ州 VRAEM の家族経営企業。パーチメントコーヒー、輸出用コーヒー、カカオ（CCN-51・一般種）の集荷・販売と、コーヒー・カカオの受託加工を行っています。家族は1970年からコーヒーとカカオに携わり、会社は2010年に設立。プエルト・エネからビジャ・ビルヘンまでの10か所の集荷拠点から年間最大500トンを供給します。衛生許可を取得した自社工場（コーヒー・カカオ焙煎、脱殻、ニブ、カカオマス、ペースト、チョコレート）を持ち、脱穀、ココアパウダー、包装、大量注文は提携工場と連携しています。',
   },
   /**
    * Correos por audiencia:
@@ -156,6 +160,6 @@ export const sameAs: string[] = [
 /** Nombre a mostrar: comercial + (razón social) si difieren. */
 export const displayName = company.name;
 
-/** Correo según el idioma del visitante (es = local, en = internacional). */
-export const emailFor = (locale: 'es' | 'en'): string =>
-  locale === 'en' ? company.email.en : company.email.es;
+/** Correo según el idioma del visitante (es = local; en/ja = internacional). */
+export const emailFor = (locale: Locale): string =>
+  locale === 'es' ? company.email.es : company.email.en;

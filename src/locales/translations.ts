@@ -1,6 +1,10 @@
 import { company } from "@/lib/company";
+import type { Locale } from "@/locales/config";
+import { jaTranslations } from "@/locales/ja/translations";
 
-export const translations = {
+export type { Locale } from "@/locales/config";
+
+const base = {
   es: {
     nav: {
       home: "Inicio",
@@ -584,5 +588,11 @@ export const translations = {
   },
 };
 
-export type Locale = "es" | "en";
-export type TranslationKey = keyof typeof translations.es;
+export type Dictionary = typeof base.es;
+export type TranslationKey = keyof Dictionary;
+
+export const translations: Record<Locale, Dictionary> = {
+  es: base.es,
+  en: base.en,
+  ja: jaTranslations(base.en),
+};

@@ -4,6 +4,7 @@ import { pages, routes, type NeedKey } from '@/locales/pages';
 import { pageMetadata, toLocale } from '@/lib/seo';
 import { media } from '@/lib/media';
 import { ContactForm } from '@/components/ContactForm';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 const NEEDS: NeedKey[] = ['grain', 'processing', 'brand', 'sell', 'eudr'];
 
@@ -27,6 +28,7 @@ export default async function QuotePage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col bg-[#f7f9fb]">
+      <BreadcrumbJsonLd locale={locale} page="quote" />
       <section className="relative isolate overflow-hidden bg-[#10231f] text-white">
         <Image
           src={image.src}

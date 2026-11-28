@@ -1,53 +1,51 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { translations, type Locale } from '@/locales/translations';
-import { company } from '@/lib/company';
 import { quoteHref } from '@/locales/pages';
-import { SITE_URL } from '@/lib/config';
+import { pageMetadata, toLocale } from '@/lib/seo';
 import { FiArrowLeft, FiCheck, FiShield } from 'react-icons/fi';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 
 interface Props {
   params: Promise<{ locale: string }>;
 }
 
+const UI = {
+  es: {
+    title: 'Trazabilidad y cumplimiento EUDR',
+    desc: 'Información de origen por lote y documentación de debida diligencia EUDR para compradores de café y cacao del VRAEM.',
+    back: 'Volver a inicio', coop: 'Pedir diagnóstico gratuito (cooperativas)', buy: 'Comprar lotes con expediente EUDR',
+  },
+  en: {
+    title: 'Traceability and EUDR compliance',
+    desc: 'Lot-level origin information and EUDR due-diligence documentation for buyers of VRAEM coffee and cocoa.',
+    back: 'Back home', coop: 'Request a free assessment (cooperatives)', buy: 'Buy lots with an EUDR file',
+  },
+  ja: {
+    title: 'トレーサビリティと EUDR 対応',
+    desc: 'VRAEM 産コーヒー・カカオのバイヤー様向けに、ロット単位の産地情報と EUDR デューデリジェンス書類をご用意します。',
+    back: 'ホームに戻る', coop: '無料診断を依頼する（協同組合向け）', buy: 'EUDR 書類付きロットを購入する',
+  },
+} as const;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale: raw } = await params;
-  const isEs = raw !== 'en';
-  const title = isEs
-    ? `Trazabilidad y cumplimiento EUDR | ${company.name}`
-    : `Traceability and EUDR compliance | ${company.name}`;
-  const description = isEs
-    ? 'Información de origen por lote y documentación de debida diligencia EUDR para compradores de café y cacao del VRAEM.'
-    : 'Lot-level origin information and EUDR due-diligence documentation for buyers of VRAEM coffee and cocoa.';
-  const url = `${SITE_URL}/${isEs ? 'es' : 'en'}/traceability`;
-  // Sin esto, al definir `openGraph` propio esta página pierde la imagen
-  // heredada de [locale]/opengraph-image.tsx y comparte sin miniatura.
-  const locale = isEs ? 'es' : 'en';
-  const images = [{ url: `${SITE_URL}/${locale}/opengraph-image`, width: 1200, height: 630, alt: company.name }];
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: url,
-      languages: { es: `${SITE_URL}/es/traceability`, en: `${SITE_URL}/en/traceability`, 'x-default': `${SITE_URL}/es/traceability` },
-    },
-    openGraph: { title, description, url, type: 'website', images },
-    twitter: { card: 'summary_large_image', title, description, images },
-  };
+  const locale = toLocale((await params).locale);
+  return pageMetadata(locale, '/traceability', UI[locale].title, UI[locale].desc);
 }
 
 export default async function TraceabilityPage({ params }: Props) {
   const { locale: raw } = await params;
-  const locale: Locale = raw === 'en' ? 'en' : 'es';
+  const locale: Locale = toLocale(raw);
   const t = translations[locale].trace;
-  const isEs = locale === 'es';
+  const ui = UI[locale];
 
   return (
     <div className="section-padding bg-slate-50 flex-grow min-h-screen">
+      <BreadcrumbJsonLd locale={locale} page="traceability" />
       <div className="container max-w-3xl">
         <Link href={`/${locale}`} className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-sm font-semibold mb-8 no-underline">
           <FiArrowLeft />
-          {isEs ? 'Volver a inicio' : 'Back home'}
+          {ui.back}
         </Link>
 
         <span className="inline-flex items-center gap-2 text-emerald-700 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-4">
@@ -70,10 +68,10 @@ export default async function TraceabilityPage({ params }: Props) {
 
         <div className="flex flex-col sm:flex-row gap-3">
           <Link href={quoteHref(locale, 'eudr')} className="btn-primary no-underline justify-center">
-            {isEs ? 'Pedir diagnóstico gratuito (cooperativas)' : 'Request a free assessment (cooperatives)'}
+            {ui.coop}
           </Link>
           <Link href={quoteHref(locale, 'grain')} className="btn-secondary no-underline justify-center">
-            {isEs ? 'Comprar lotes con expediente EUDR' : 'Buy lots with an EUDR file'}
+            {ui.buy}
           </Link>
         </div>
       </div>

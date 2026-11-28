@@ -6,12 +6,13 @@ import { usePathname, useParams } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { routes } from '@/locales/pages';
 import { FiHome, FiPackage, FiTool, FiShield, FiMail } from 'react-icons/fi';
+import { toLocale } from '@/locales/config';
 
 export const BottomTabBar: React.FC = () => {
   const pathname = usePathname() || '';
   const params = useParams();
   const rawLocale = params?.locale as string;
-  const locale = (rawLocale === 'es' || rawLocale === 'en') ? rawLocale : 'es';
+  const locale = toLocale(rawLocale ?? '');
   const t = translations[locale].nav;
 
   const [mounted, setMounted] = useState(false);

@@ -11,6 +11,7 @@ import { Certifications } from '@/components/Certifications';
 import { CompanyFacts } from '@/components/CompanyFacts';
 import { Faq } from '@/components/Faq';
 import { FiArrowRight } from 'react-icons/fi';
+import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import {
   TbBuildingFactory2, TbBuildingStore, TbChartBar, TbHeartHandshake, TbLeaf, TbMapPins, TbMountain,
   TbRosetteDiscountCheck, TbSeedling, TbStack2, TbWorld,
@@ -48,6 +49,7 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <div className="flex flex-col bg-white">
+      <BreadcrumbJsonLd locale={locale} page="about" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
       <section className="relative isolate overflow-hidden bg-wari-navy text-white">
