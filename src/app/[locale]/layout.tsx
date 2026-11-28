@@ -7,6 +7,7 @@ import { Analytics } from "@/components/Analytics";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PriceTicker } from "@/components/PriceTicker";
+import { getMarketPrices } from "@/lib/market";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { WhatsappButton } from "@/components/WhatsappButton";
 import { SITE_URL, company, sameAs } from "@/lib/company";
@@ -46,7 +47,12 @@ export const viewport: Viewport = {
   themeColor: "#0f172a",
 };
 
-// Prerenderiza /es y /en en build (no hay cookies()/headers() en el árbol).
+// Las páginas se regeneran cada 5 min (ISR) para que el ticker del HTML traiga
+// precios recientes. Se declara aquí además del fetch: si el backend no responde
+// durante el build, la página igual se regenera en producción.
+export const revalidate = 300;
+
+// Prerenderiza /es, /en y /ja en build (no hay cookies()/headers() en el árbol).
 // Las rutas hijas que consultan la API (blog) siguen siendo dinámicas/ISR.
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -118,6 +124,7 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const locale: Locale = toLocale((await params).locale);
+  const prices = await getMarketPrices();
 
   const org = {
     "@type": "Organization",
@@ -251,7 +258,7 @@ export default async function LocaleLayout({
           <Analytics locale={locale} />
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
           <div className="sticky top-0 z-50 w-full">
-            <PriceTicker />
+            <PriceTicker locale={locale} initialPrices={prices} />
             <Header />
           </div>
           <main className="flex-grow flex flex-col">{children}</main>

@@ -1,29 +1,26 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
 import { translations } from '@/locales/translations';
 import { FiTrendingUp, FiRefreshCw } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
-import { toLocale } from '@/locales/config';
+import { BCP47, type Locale } from '@/locales/config';
+import type { MarketPrices } from '@/lib/market';
 
-interface MarketPrices {
-  cacao_international: number;
-  cafe_international: number;
-  cacao_local: number;
-  cafe_local: number;
-  last_updated: string;
-}
+// Zona fija: el servidor (UTC) y el navegador deben formatear igual la hora,
+// si no React marca error de hidratación. Fechas del negocio en hora de Lima.
+const TIME_ZONE = 'America/Lima';
 
-export const PriceTicker: React.FC = () => {
-  const params = useParams();
-  const rawLocale = params?.locale as string;
-  const locale = toLocale(rawLocale ?? '');
+/**
+ * Ticker de precios. Recibe `initialPrices` del servidor (layout) para que el
+ * HTML ya traiga los precios; luego se refresca en el navegador cada 2 min.
+ */
+export const PriceTicker: React.FC<{ locale: Locale; initialPrices: MarketPrices | null }> = ({ locale, initialPrices }) => {
   const ui = { es: { source: 'Fuente: ICE', refresh: 'Refrescar Precios' }, en: { source: 'Source: ICE', refresh: 'Refresh Prices' }, ja: { source: '出典：ICE', refresh: '価格を更新' } }[locale];
   const t = translations[locale].hero;
 
-  const [prices, setPrices] = useState<MarketPrices | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [prices, setPrices] = useState<MarketPrices | null>(initialPrices);
+  const [loading, setLoading] = useState(!initialPrices);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchPrices = async (force = false) => {
@@ -44,16 +41,27 @@ export const PriceTicker: React.FC = () => {
   };
 
   useEffect(() => {
-    const loadPrices = async () => { await fetchPrices(); };
-    loadPrices();
+    // Con precios del servidor no hace falta pedirlos al montar.
+    if (!initialPrices) {
+      const loadPrices = async () => { await fetchPrices(); };
+      loadPrices();
+    }
     // Actualizar cada 2 minutos
     const interval = setInterval(fetchPrices, 120000);
     return () => clearInterval(interval);
+    // Solo al montar: initialPrices es el valor inicial del servidor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Hora en Lima; si el dato no es de hoy, antepone la fecha (un precio de otro día queda a la vista). */
   const formatTime = (isoString: string) => {
     const date = new Date(isoString);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (Number.isNaN(date.getTime())) return '';
+    const fmt = (o: Intl.DateTimeFormatOptions) => date.toLocaleString(BCP47[locale], { timeZone: TIME_ZONE, ...o });
+    const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: TIME_ZONE });
+    // 24 h en todos los idiomas: "p. m."/"PM" varía entre Node y navegadores.
+    const time = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    return day(date) === day(new Date()) ? time : `${fmt({ day: '2-digit', month: '2-digit' })} ${time}`;
   };
 
   if (loading) {
@@ -69,7 +77,7 @@ export const PriceTicker: React.FC = () => {
   // Generamos múltiples duplicados de la lista para que la animación de la marquesina sea fluida y continua
   const tickerItems = prices
     ? [
-        { label: t.tickerCacao, value: `$${prices.cacao_international.toLocaleString()} USD/MT`, type: 'up' },
+        { label: t.tickerCacao, value: `$${prices.cacao_international.toLocaleString('en-US')} USD/MT`, type: 'up' },
         { label: t.tickerCafe, value: `$${prices.cafe_international.toFixed(2)} USD/lb`, type: 'up' },
         { label: `${t.tickerCompra} (Cacao)`, value: `S/. ${prices.cacao_local.toFixed(2)}`, type: 'local' },
         { label: `${t.tickerCompra} (Café)`, value: `S/. ${prices.cafe_local.toFixed(2)}`, type: 'local' },
