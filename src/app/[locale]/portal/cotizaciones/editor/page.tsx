@@ -2,10 +2,10 @@
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FiAlertTriangle, FiPlus, FiRefreshCw, FiTrash2 } from 'react-icons/fi';
+import { FiAlertTriangle, FiDownload, FiPlus, FiRefreshCw, FiSend, FiTrash2 } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { API_BASE_URL } from '@/lib/config';
-import { Field, PortalLoading, PortalShell, apiErrorMessage, usePortalLocale, type PortalLocale } from '../../portal-shared';
+import { Field, PortalLoading, PortalShell, apiErrorMessage, formatLima, usePortalLocale, type PortalLocale } from '../../portal-shared';
 import {
   ESTADO_LABEL, money, soles, toNum,
   type CatalogProduct, type Estado, type ItemResult, type Line, type Modalidad, type ProductCode,
@@ -281,6 +281,126 @@ function ItemEditor({
 }
 
 /* ---------------------------------------------------------------------------
+ * Documento: descargar PDF y enviar por correo (usa la versión guardada)
+ * ------------------------------------------------------------------------- */
+function QuoteDocument({
+  quoteId, numero, token, locale, defaultEmail, defaultLang, enviado, onSent,
+}: {
+  quoteId: string;
+  numero: string;
+  token: string;
+  locale: PortalLocale;
+  defaultEmail: string;
+  defaultLang: 'es' | 'en';
+  enviado: { at: string | null; a: string | null };
+  onSent: (r: { estado: Estado; enviado_at: string; para: string[] }) => void;
+}) {
+  const es = locale === 'es';
+  const [lang, setLang] = useState<'es' | 'en'>(defaultLang);
+  const [open, setOpen] = useState(false);
+  const [para, setPara] = useState(defaultEmail);
+  const [cc, setCc] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [busy, setBusy] = useState<'pdf' | 'send' | null>(null);
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const emails = (v: string) => v.split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean);
+
+  const download = async () => {
+    setMsg(null);
+    setBusy('pdf');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/cotizaciones/${quoteId}/pdf?idioma=${lang}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) { setMsg({ kind: 'error', text: await apiErrorMessage(res, locale) }); return; }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${numero}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      setMsg({ kind: 'error', text: es ? 'Sin conexión.' : 'No connection.' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg(null);
+    if (!window.confirm(es ? `¿Enviar ${numero} a ${para}?` : `Send ${numero} to ${para}?`)) return;
+    setBusy('send');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/cotizaciones/${quoteId}/enviar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ para: emails(para), cc: emails(cc), mensaje, idioma: lang }),
+      });
+      if (!res.ok) { setMsg({ kind: 'error', text: await apiErrorMessage(res, locale) }); return; }
+      const r = await res.json();
+      onSent(r);
+      setOpen(false);
+      setMsg({ kind: 'ok', text: es ? `Enviada a ${r.para.join(', ')} (copia a ${r.cc.join(', ')}).` : `Sent to ${r.para.join(', ')} (cc ${r.cc.join(', ')}).` });
+    } catch {
+      setMsg({ kind: 'error', text: es ? 'Sin conexión.' : 'No connection.' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="p-card p-5 space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-bold text-wari-navy">{es ? 'Documento' : 'Document'}</h2>
+          <p className="text-xs text-slate-500">
+            {es ? 'El PDF usa la última versión guardada. Guarda antes si cambiaste algo.' : 'The PDF uses the last saved version. Save first if you changed anything.'}
+          </p>
+          {enviado.at && (
+            <p className="text-xs text-wari-deep font-semibold mt-1">
+              {es ? 'Último envío' : 'Last sent'}: {formatLima(enviado.at, locale)} · {enviado.a}
+            </p>
+          )}
+        </div>
+        <Field label={es ? 'Idioma del PDF' : 'PDF language'}>
+          <select value={lang} onChange={(e) => setLang(e.target.value as 'es' | 'en')} className="form-input text-sm py-2 w-auto">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </Field>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={download} disabled={busy !== null} className="p-btn-secondary text-sm">
+          <FiDownload /> {busy === 'pdf' ? '…' : es ? 'Descargar PDF' : 'Download PDF'}
+        </button>
+        <button type="button" onClick={() => setOpen((v) => !v)} className="p-btn-primary text-sm">
+          <FiSend /> {es ? 'Enviar por correo' : 'Send by email'}
+        </button>
+      </div>
+      {open && (
+        <form onSubmit={send} className="space-y-3 border-t border-slate-200 pt-4">
+          <Field label={es ? 'Para' : 'To'} hint={es ? 'Varios correos separados por coma.' : 'Several emails separated by commas.'}>
+            <input required value={para} onChange={(e) => setPara(e.target.value)} className="form-input text-base" placeholder="cliente@empresa.com" />
+          </Field>
+          <Field label={es ? 'Copia adicional (opcional)' : 'Extra CC (optional)'} hint={es ? 'Siempre va copia al administrador y a ti.' : 'The administrator and you are always copied.'}>
+            <input value={cc} onChange={(e) => setCc(e.target.value)} className="form-input text-base" />
+          </Field>
+          <Field label={es ? 'Mensaje (opcional)' : 'Message (optional)'}>
+            <textarea rows={4} value={mensaje} onChange={(e) => setMensaje(e.target.value)} className="form-input text-sm w-full" placeholder={es ? 'Si lo dejas vacío se usa un saludo estándar.' : 'Leave empty for a standard greeting.'} />
+          </Field>
+          <button type="submit" disabled={busy !== null} className="p-btn-primary text-sm w-full sm:w-auto">
+            {busy === 'send' ? (es ? 'Enviando…' : 'Sending…') : (es ? 'Enviar cotización' : 'Send quote')}
+          </button>
+        </form>
+      )}
+      {msg && <p className={`text-sm font-semibold ${msg.kind === 'ok' ? 'text-wari-deep' : 'text-red-600'}`}>{msg.text}</p>}
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------------
  * Editor de la cotización
  * ------------------------------------------------------------------------- */
 function QuoteEditor() {
@@ -297,6 +417,7 @@ function QuoteEditor() {
   const [fxToday, setFxToday] = useState<number | null>(null);
   const [numero, setNumero] = useState('');
   const [estado, setEstado] = useState<Estado>('borrador');
+  const [enviado, setEnviado] = useState<{ at: string | null; a: string | null }>({ at: null, a: null });
   const [cliente, setCliente] = useState({ nombre: '', empresa: '', email: '', pais: '', doc: '' });
   const [moneda, setMoneda] = useState<'PEN' | 'USD'>('PEN');
   const [tc, setTc] = useState('');
@@ -339,6 +460,7 @@ function QuoteEditor() {
         const q = await qr.json();
         setNumero(q.numero);
         setEstado(q.estado);
+        setEnviado({ at: q.enviado_at ?? null, a: q.enviado_a ?? null });
         setCliente({ nombre: q.cliente_nombre ?? '', empresa: q.cliente_empresa ?? '', email: q.cliente_email ?? '', pais: q.cliente_pais ?? '', doc: q.cliente_doc ?? '' });
         setMoneda(q.moneda);
         setTc(s(q.tipo_cambio));
@@ -539,6 +661,20 @@ function QuoteEditor() {
           <button type="button" onClick={() => setItems((prev) => [...prev, newItem()])} className="w-full p-4 rounded-3xl border-2 border-dashed border-slate-300 text-slate-600 text-sm font-bold inline-flex justify-center items-center gap-1.5 cursor-pointer">
             <FiPlus /> {es ? 'Agregar producto' : 'Add product'}
           </button>
+        )}
+
+        {quoteId && numero && token && (
+          <QuoteDocument
+            key={quoteId}
+            quoteId={quoteId}
+            numero={numero}
+            token={token}
+            locale={locale}
+            defaultEmail={cliente.email}
+            defaultLang={moneda === 'USD' ? 'en' : 'es'}
+            enviado={enviado}
+            onSent={(r) => { setEstado(r.estado); setEnviado({ at: r.enviado_at, a: r.para.join(', ') }); }}
+          />
         )}
 
         {/* Total */}
