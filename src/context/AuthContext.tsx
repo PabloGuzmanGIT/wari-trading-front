@@ -3,21 +3,35 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_BASE_URL } from '@/lib/config';
 
+export type Role = 'admin' | 'colaborador' | 'almacen' | 'socio' | 'comprador';
+export type BuyerType = 'volumen' | 'final';
+
 export interface UserProfile {
   email: string;
   name: string;
   name_en: string;
-  role: 'admin' | 'productor' | 'comprador';
+  role: Role;
+  buyer_type?: BuyerType | null;
+  status?: string | null;
+  company?: string | null;
+}
+
+export interface SessionPayload {
+  access_token: string;
+  user: UserProfile;
 }
 
 interface AuthContextType {
   user: UserProfile | null;
   token: string | null;
   login: (email: string, password: string) => Promise<boolean>;
+  /** Guarda una sesión ya emitida por el backend (registro, invitación). */
+  setSession: (data: SessionPayload) => void;
   logout: () => void;
   isLoading: boolean;
   isAdmin: boolean;
-  isProductor: boolean;
+  isInternal: boolean;
+  isSocio: boolean;
   isComprador: boolean;
 }
 
@@ -28,19 +42,61 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    // Cargar credenciales desde localStorage si existen al montar el componente
-    const hydrateFromStorage = () => {
-      const storedToken = localStorage.getItem('wari_token');
-      const storedUser = localStorage.getItem('wari_user');
+  const clearSession = () => {
+    setToken(null);
+    setUser(null);
+    try {
+      localStorage.removeItem('wari_token');
+      localStorage.removeItem('wari_user');
+    } catch {}
+  };
 
-      if (storedToken && storedUser) {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
+  const setSession = (data: SessionPayload) => {
+    setToken(data.access_token);
+    setUser(data.user);
+    try {
+      localStorage.setItem('wari_token', data.access_token);
+      localStorage.setItem('wari_user', JSON.stringify(data.user));
+    } catch {}
+  };
+
+  useEffect(() => {
+    // Cargar credenciales desde localStorage y refrescar el perfil: si el admin
+    // cambió el rol o suspendió la cuenta, se refleja al abrir la app.
+    let cancelled = false;
+    const hydrateFromStorage = async () => {
+      let storedToken: string | null = null;
+      try {
+        storedToken = localStorage.getItem('wari_token');
+        const storedUser = localStorage.getItem('wari_user');
+        if (storedToken && storedUser) {
+          setToken(storedToken);
+          setUser(JSON.parse(storedUser));
+        }
+      } catch {
+        storedToken = null;
       }
       setIsLoading(false);
+
+      if (!storedToken) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${storedToken}` },
+        });
+        if (cancelled) return;
+        if (res.status === 401 || res.status === 403) {
+          clearSession();
+        } else if (res.ok) {
+          const fresh: UserProfile = await res.json();
+          setUser(fresh);
+          try { localStorage.setItem('wari_user', JSON.stringify(fresh)); } catch {}
+        }
+      } catch {
+        // Sin red: seguimos con el perfil guardado.
+      }
     };
     hydrateFromStorage();
+    return () => { cancelled = true; };
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
@@ -57,16 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return false;
       }
 
-      const data = await response.json();
-      
-      // Guardar en estado
-      setToken(data.access_token);
-      setUser(data.user);
-
-      // Guardar en localStorage
-      localStorage.setItem('wari_token', data.access_token);
-      localStorage.setItem('wari_user', JSON.stringify(data.user));
-      
+      setSession(await response.json());
       return true;
     } catch (error) {
       console.error('Error durante el inicio de sesión:', error);
@@ -74,15 +121,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('wari_token');
-    localStorage.removeItem('wari_user');
-  };
+  const logout = clearSession;
 
   const isAdmin = user?.role === 'admin';
-  const isProductor = user?.role === 'productor';
+  const isInternal = user?.role === 'admin' || user?.role === 'colaborador' || user?.role === 'almacen';
+  const isSocio = user?.role === 'socio';
   const isComprador = user?.role === 'comprador';
 
   return (
@@ -91,10 +134,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         login,
+        setSession,
         logout,
         isLoading,
         isAdmin,
-        isProductor,
+        isInternal,
+        isSocio,
         isComprador,
       }}
     >

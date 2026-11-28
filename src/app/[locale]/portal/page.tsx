@@ -10,6 +10,7 @@ import {
   FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity
 } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
+import { roleLabel } from './portal-shared';
 
 export default function PortalPage() {
   const params = useParams();
@@ -296,10 +297,25 @@ export default function PortalPage() {
 
                 {loginError && (
                   <p className="text-red-500 text-xs font-semibold text-center mt-2">
-                    {locale === 'es' ? 'Credenciales incorrectas. Verifique e intente de nuevo.' : 'Incorrect credentials. Please check and try again.'}
+                    {locale === 'es' ? 'Credenciales incorrectas o cuenta suspendida. Verifique e intente de nuevo.' : 'Incorrect credentials or suspended account. Please check and try again.'}
                   </p>
                 )}
               </form>
+
+              <div className="mt-6 pt-6 border-t border-slate-100 text-center">
+                <p className="text-sm text-slate-600 mb-3">
+                  {locale === 'es' ? '¿Eres productor o comprador y aún no tienes cuenta?' : 'Producer or buyer without an account?'}
+                </p>
+                <Link
+                  href={`/${locale}/portal/register`}
+                  className="inline-flex justify-center w-full text-sm font-bold px-4 py-3 rounded-full border-2 border-emerald-700 text-emerald-800 hover:bg-emerald-50 no-underline"
+                >
+                  {locale === 'es' ? 'Crear cuenta' : 'Create account'}
+                </Link>
+                <p className="text-[11px] text-slate-400 mt-3">
+                  {locale === 'es' ? 'El equipo de Wari entra con la invitación que recibió por correo.' : 'Wari team members sign in with the invitation they received by email.'}
+                </p>
+              </div>
             </div>
 
           </div>
@@ -319,7 +335,7 @@ export default function PortalPage() {
                 </h1>
                 <div className="flex gap-2 items-center text-xs font-bold text-emerald-700 mt-1">
                   <FiUser size={12} />
-                  <span>{locale === 'es' ? 'Rol' : 'Role'}: {user?.role.toUpperCase()}</span>
+                  <span>{locale === 'es' ? 'Rol' : 'Role'}: {user ? roleLabel(user.role, locale, user.buyer_type) : ''}</span>
                 </div>
               </div>
 
@@ -331,6 +347,53 @@ export default function PortalPage() {
                 {t.portal.logoutBtn}
               </button>
             </div>
+
+            {/* Accesos rápidos del admin */}
+            {user?.role === 'admin' && (
+              <div className="flex flex-wrap gap-3">
+                <Link href={`/${locale}/portal/users`} className="btn-primary text-sm no-underline">
+                  <FiUser /> {locale === 'es' ? 'Usuarios y accesos' : 'Users & access'}
+                </Link>
+                <Link href={`/${locale}/portal/precios`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
+                  <FiDatabase /> {locale === 'es' ? 'Precio del día' : 'Today\u2019s price'}
+                </Link>
+                <Link href={`/${locale}/dashboard`} className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 no-underline">
+                  <FiActivity /> {locale === 'es' ? 'Dashboard de control' : 'Control dashboard'}
+                </Link>
+              </div>
+            )}
+
+            {/* Colaborador y almacén: sus módulos llegan en las próximas etapas */}
+            {(user?.role === 'colaborador' || user?.role === 'almacen') && Array.isArray(portalData?.modules) && (
+              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-md">
+                <h2 className="font-bold text-slate-900 mb-1">{locale === 'es' ? 'Tus módulos' : 'Your modules'}</h2>
+                <p className="text-xs text-slate-500 mb-4">
+                  {locale === 'es' ? 'Se irán activando en las próximas semanas.' : 'They will be enabled over the coming weeks.'}
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {user?.role === 'colaborador' && (
+                    <Link href={`/${locale}/portal/precios`} className="rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 no-underline">
+                      {locale === 'es' ? 'Precio máximo de compra (hoy)' : 'Max purchase price (today)'}
+                    </Link>
+                  )}
+                  {(portalData.modules as string[]).filter((m) => m !== 'precio_maximo').map((m) => (
+                    <div key={m} className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-600">
+                      {({
+                        compras: ['Compras', 'Purchases'],
+                        ventas: ['Ventas', 'Sales'],
+                        pedidos: ['Pedidos', 'Orders'],
+                        cotizaciones: ['Cotizaciones', 'Quotes'],
+                        precio_maximo: ['Precio máximo de compra', 'Max purchase price'],
+                        stock: ['Stock', 'Stock'],
+                        inventario: ['Inventario', 'Inventory'],
+                        recepciones: ['Recepciones', 'Receipts'],
+                        despachos: ['Despachos', 'Dispatches'],
+                      } as Record<string, [string, string]>)[m]?.[locale === 'es' ? 0 : 1] ?? m}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {portalLoading ? (
               <div className="h-40 flex items-center justify-center text-slate-500 text-sm italic">
@@ -743,7 +806,7 @@ export default function PortalPage() {
                 )}
 
                 {/* 2.2 DASHBOARD ROL: PRODUCTOR */}
-                {user?.role === 'productor' && (
+                {user?.role === 'socio' && (
                   <div className="grid md:grid-cols-12 gap-8">
 
                     {/* Detalles de Cooperativa */}
