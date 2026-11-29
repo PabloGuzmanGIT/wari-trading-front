@@ -10,6 +10,13 @@ import {
   FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity
 } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
+import { quoteHref } from '@/locales/pages';
+
+const PRODUCT_EN: Record<string, string> = {
+  cafe_pergamino: 'Parchment coffee',
+  cacao_conv: 'Conventional cocoa (dry)',
+  cacao_fino: 'Fine flavour cocoa (dry)',
+};
 import { PortalLoading, PortalShell, roleLabel } from './portal-shared';
 
 export default function PortalPage() {
@@ -789,49 +796,33 @@ export default function PortalPage() {
                 {user?.role === 'socio' && (
                   <div className="grid [&>*]:min-w-0 md:grid-cols-12 gap-8">
 
-                    {/* Detalles de Cooperativa */}
-                    <div className="md:col-span-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
-                          <FiAward className="text-wari-green" />
-                          {t.portal.prodCoop}
-                        </h3>
-                        {portalData.cooperative_details && (
-                          <div className="space-y-3 text-xs mt-4">
-                            <div className="flex justify-between">
-                              <span className="text-slate-400 font-semibold">{locale === 'es' ? 'Nombre' : 'Name'}:</span>
-                              <span className="font-bold text-slate-800 truncate max-w-[140px]">{portalData.cooperative_details.name}</span>
+                    {/* Precio de compra publicado hoy (nunca el de ayer) */}
+                    <div className="md:col-span-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
+                        <FiAward className="text-wari-green" />
+                        {locale === 'es' ? 'Precio de compra de hoy' : "Today's buying price"}
+                      </h3>
+                      {Array.isArray(portalData.daily_prices) && portalData.daily_prices.length > 0 ? (
+                        <div className="space-y-2 text-sm">
+                          {portalData.daily_prices.map((p: { producto: string; nombre: string; compra_skg: number }) => (
+                            <div key={p.producto} className="flex justify-between gap-3 text-slate-700">
+                              <span>{locale === 'es' ? p.nombre : (PRODUCT_EN[p.producto] ?? p.nombre)}</span>
+                              <span className="font-extrabold text-wari-navy whitespace-nowrap">S/ {p.compra_skg.toFixed(2)} / kg</span>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-400 font-semibold">{locale === 'es' ? 'Ubicación' : 'Location'}:</span>
-                              <span className="font-bold text-slate-800 truncate max-w-[140px]">{portalData.cooperative_details.location}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-400 font-semibold">{locale === 'es' ? 'Socios Activos' : 'Active Members'}:</span>
-                              <span className="font-bold text-slate-800">{portalData.cooperative_details.members}</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                              <span className="text-slate-400 font-semibold">{locale === 'es' ? 'Convenio DEVIDA' : 'DEVIDA Agreement'}:</span>
-                              <span className="bg-[#f1f7ec] text-wari-deep text-[9px] font-bold px-2 py-0.5 rounded-full">
-                                {locale === 'es' ? 'Activo' : 'Active'}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Caja Precios del Productor */}
-                      <div className="bg-[#f1f7ec] border border-wari-green/20 p-6 rounded-2xl text-xs space-y-2 mt-4">
-                        <div className="font-bold text-wari-navy">{locale === 'es' ? 'Precios de Compra del Día' : "Today's Purchase Prices"}:</div>
-                        <div className="flex justify-between text-slate-700">
-                          <span>{locale === 'es' ? 'Cacao Orgánico (Seco)' : 'Organic Cocoa (Dry)'}:</span>
-                          <span className="font-extrabold">S/. {portalData.price_history_reference.cacao_premium_pen_kg.toFixed(2)} / kg</span>
+                          ))}
+                          <p className="text-xs text-slate-500 pt-2">
+                            {locale === 'es'
+                              ? 'Precio referencial. El precio final depende de la calidad y humedad del lote.'
+                              : 'Reference price. The final price depends on lot quality and moisture.'}
+                          </p>
                         </div>
-                        <div className="flex justify-between text-slate-700">
-                          <span>{locale === 'es' ? 'Café Pergamino Especial' : 'Special Parchment Coffee'}:</span>
-                          <span className="font-extrabold">S/. {portalData.price_history_reference.cacao_base_pen_kg.toFixed(2)} / kg</span>
-                        </div>
-                      </div>
+                      ) : (
+                        <p className="text-sm text-slate-500">
+                          {locale === 'es'
+                            ? 'Aún no publicamos el precio de hoy. Lo actualizamos cada mañana.'
+                            : "Today's price is not published yet. We update it every morning."}
+                        </p>
+                      )}
                     </div>
 
                     {/* Entregas y Registro */}
@@ -982,38 +973,27 @@ export default function PortalPage() {
                 {user?.role === 'comprador' && (
                   <div className="grid [&>*]:min-w-0 md:grid-cols-12 gap-8">
 
-                    {/* Trazabilidad en tiempo real de embarques */}
+                    {/* Cotización: lleva al formulario con la necesidad según su perfil */}
                     <div className="md:col-span-6 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                       <h3 className="text-sm font-bold text-slate-800 border-b border-slate-200 pb-2 flex items-center gap-1.5">
                         <FiPackage className="text-wari-green" />
-                        {t.portal.compLogistics}
+                        {locale === 'es' ? '¿Qué necesitas?' : 'What do you need?'}
                       </h3>
-
-                      <div className="space-y-4">
-                        {portalData.logistics_status && portalData.logistics_status.map((item: any, idx: number) => (
-                          <div key={idx} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-xs space-y-3">
-                            <div className="flex justify-between items-center gap-2">
-                              <span className="font-bold text-slate-800 truncate max-w-[160px]">{locale === 'es' ? 'Lote' : 'Lot'}: {item.lot_code}</span>
-                              <span className="bg-cyan-100 text-cyan-800 text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">
-                                {item.status}
-                              </span>
-                            </div>
-                            <div className="space-y-1 text-slate-500">
-                              <div className="truncate max-w-full"><strong>{locale === 'es' ? 'Producto' : 'Product'}:</strong> {item.product}</div>
-                              <div className="truncate max-w-full"><strong>{locale === 'es' ? 'Puerto Destino' : 'Destination Port'}:</strong> {item.destination}</div>
-                              <div className="text-wari-green"><strong>{t.portal.compEta}:</strong> {item.eta}</div>
-                            </div>
-                            <div className="pt-2 border-t border-slate-200">
-                              <Link
-                                href={`/${locale}/traceability?code=${item.lot_code}`}
-                                className="text-xs font-bold text-cyan-600 hover:text-cyan-700 no-underline"
-                              >
-                                {locale === 'es' ? 'Ver Ficha de Trazabilidad Completa →' : 'View Full Traceability Sheet →'}
-                              </Link>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <p className="text-sm text-slate-600">
+                        {portalData.buyer_type === 'final'
+                          ? (locale === 'es'
+                            ? 'Cuéntanos qué producto o maquila necesitas y te enviamos la cotización en PDF.'
+                            : 'Tell us which product or toll processing you need and we will send you a PDF quote.')
+                          : (locale === 'es'
+                            ? 'Cuéntanos producto, volumen y fecha, y te enviamos la cotización en PDF.'
+                            : 'Tell us product, volume and date, and we will send you a PDF quote.')}
+                      </p>
+                      <Link
+                        href={quoteHref(locale, portalData.buyer_type === 'final' ? 'processing' : 'grain')}
+                        className="p-btn-primary !text-sm !py-2.5 !px-5 inline-flex no-underline"
+                      >
+                        {locale === 'es' ? 'Solicitar cotización' : 'Request a quote'}
+                      </Link>
                     </div>
 
                     {/* Requerimientos del Comprador */}
@@ -1041,7 +1021,7 @@ export default function PortalPage() {
                           <div className="space-y-3 py-8 text-center">
                             <p className="text-xs text-slate-500 italic">{t.portal.noDemands}</p>
                             <Link
-                              href={`/${locale}#contact`}
+                              href={quoteHref(locale, portalData.buyer_type === 'final' ? 'processing' : 'grain')}
                               className="p-btn-primary !text-xs !py-2 !px-4 inline-flex no-underline"
                             >
                               {locale === 'es' ? 'Enviar Requerimiento' : 'Send Requirement'}
