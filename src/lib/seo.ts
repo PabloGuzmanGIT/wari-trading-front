@@ -68,3 +68,36 @@ export function breadcrumbJsonLd(locale: Locale, homeLabel: string, trail: [stri
     })),
   };
 }
+
+/**
+ * JSON-LD schema.org Course. `hasCourseInstance` solo se incluye con ediciones
+ * reales publicadas (nunca fechas inventadas).
+ */
+export function courseJsonLd(
+  locale: Locale,
+  c: { slug: string; titulo: string; resumen: string; duracion_horas: number | null; ediciones: { fecha_inicio: string; lugar: string; precio_pen: number }[] },
+) {
+  const url = `${SITE_URL}/${locale}/training/${c.slug}`;
+  const provider = { '@type': 'Organization', name: company.name, sameAs: SITE_URL };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: c.titulo,
+    description: c.resumen,
+    url,
+    inLanguage: locale === 'en' ? 'en' : 'es',
+    provider,
+    ...(c.duracion_horas ? { timeRequired: `PT${Math.round(c.duracion_horas)}H` } : {}),
+    ...(c.ediciones.length
+      ? {
+          hasCourseInstance: c.ediciones.map((e) => ({
+            '@type': 'CourseInstance',
+            courseMode: 'onsite',
+            startDate: e.fecha_inicio,
+            location: { '@type': 'Place', name: e.lugar, address: { '@type': 'PostalAddress', addressLocality: company.address.locality, addressCountry: 'PE' } },
+            offers: { '@type': 'Offer', price: e.precio_pen, priceCurrency: 'PEN', url },
+          })),
+        }
+      : {}),
+  };
+}

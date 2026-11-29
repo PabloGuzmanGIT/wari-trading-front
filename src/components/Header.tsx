@@ -122,6 +122,7 @@ export const Header: React.FC = () => {
         { label: t.maquila, href: L(routes.maquila) },
         { label: t.privateLabel, href: L(routes.privateLabel) },
         { label: t.traceability, href: L(routes.traceability) },
+        { label: t.training, href: L(routes.training) },
       ],
     },
     { label: t.origin, href: L(routes.origin) },

@@ -26,6 +26,7 @@ export function jaTranslations(en: Dictionary): Dictionary {
       privateLabel: "OEM・プライベートブランド",
       origin: "産地 VRAEM",
       traceability: "EUDR トレーサビリティ",
+      training: "トレーニング",
       market: "マーケット",
       blog: "マーケットノート",
       about: "会社概要",

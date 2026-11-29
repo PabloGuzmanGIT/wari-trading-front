@@ -668,6 +668,7 @@ export const routes = {
   maquila: "/maquila",
   privateLabel: "/private-label",
   traceability: "/traceability",
+  training: "/training",
   origin: "/origin",
   market: "/blog",
   about: "/about",

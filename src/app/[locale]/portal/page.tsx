@@ -7,7 +7,7 @@ import { translations } from '@/locales/translations';
 import { useAuth } from '@/context/AuthContext';
 import {
   FiUser, FiMail, FiPlus, FiLogOut, FiCheckCircle,
-  FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity
+  FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity, FiBookOpen
 } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
 import { quoteHref } from '@/locales/pages';
@@ -339,6 +339,9 @@ export default function PortalPage() {
                 <Link href={`/${locale}/portal/precios`} className="p-btn-secondary text-sm">
                   <FiDatabase /> {locale === 'es' ? 'Precio del día' : 'Today\u2019s price'}
                 </Link>
+                <Link href={`/${locale}/portal/capacitaciones`} className="p-btn-secondary text-sm">
+                  <FiBookOpen /> {locale === 'es' ? 'Capacitaciones' : 'Training'}
+                </Link>
                 <Link href={`/${locale}/dashboard`} className="p-btn-secondary text-sm">
                   <FiActivity /> {locale === 'es' ? 'Dashboard de control' : 'Control dashboard'}
                 </Link>
@@ -361,6 +364,11 @@ export default function PortalPage() {
                   {user?.role === 'colaborador' && (
                     <Link href={`/${locale}/portal/cotizaciones`} className="rounded-2xl border-2 border-wari-green bg-[#f1f7ec] p-4 text-sm font-bold text-wari-deep no-underline">
                       {locale === 'es' ? 'Cotizaciones' : 'Quotes'}
+                    </Link>
+                  )}
+                  {user?.role === 'colaborador' && (
+                    <Link href={`/${locale}/portal/capacitaciones`} className="rounded-2xl border-2 border-wari-green bg-[#f1f7ec] p-4 text-sm font-bold text-wari-deep no-underline">
+                      {locale === 'es' ? 'Capacitaciones' : 'Training'}
                     </Link>
                   )}
                   {(portalData.modules as string[]).filter((m) => m !== 'precio_maximo' && m !== 'cotizaciones').map((m) => (
