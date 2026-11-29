@@ -73,6 +73,7 @@ export default async function MaquilaPage({ params }: Props) {
             </table>
           </div>
           <p className="text-xs text-slate-400 mt-3">{t.note}</p>
+          <p className="text-xs text-slate-500 mt-1">{t.sampleNote}</p>
         </div>
       </section>
 

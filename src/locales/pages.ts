@@ -215,6 +215,7 @@ const es = {
       { s: "Volumen recurrente (más de ~100 kg/semana)", min: "A cotizar", time: "A cotizar", w: "both" },
     ] as { s: string; min: string; time: string; w: "own" | "partner" | "both" }[],
     note: "* Plazos referenciales en días hábiles desde la recepción del grano y la aprobación de la muestra. Varían según la demanda, la carga de planta y la temporada (en cosecha pueden extenderse); el plazo definitivo se confirma en cada cotización.",
+    sampleNote: "Las muestras comerciales y lotes piloto se cotizan por separado y su costo corre por cuenta del solicitante.",
     equipmentTitle: "Equipamiento de planta propia",
     equipment: [
       { t: "Tostador de café", v: `${p.coffeeRoasterKgBatch} kg por lote` },
@@ -225,7 +226,7 @@ const es = {
     ],
     stepsTitle: "Cómo trabajamos",
     steps: [
-      { t: "Muestra", d: "Desarrollamos una muestra con tu grano o el nuestro. Se cobra y se descuenta del primer pedido." },
+      { t: "Muestra", d: "Desarrollamos una muestra comercial o un lote piloto con tu grano o el nuestro." },
       { t: "Aprobación", d: "Ajustamos perfil, granulometría o receta hasta que la apruebes." },
       { t: "Producción", d: "Procesamos el lote con registro de cada etapa y contramuestra." },
       { t: "Entrega", d: "En Ayacucho o con envío a Lima. Empaque con tu marca vía plantas aliadas." },
@@ -238,7 +239,6 @@ const es = {
       { q: "¿Puedo llevar mi propio grano?", a: "Sí. Recibimos tu café o cacao, lo pesamos contigo y te entregamos el producto con el rendimiento registrado." },
       { q: "¿La planta tiene habilitación sanitaria?", a: "Sí. Es el requisito para que puedas tramitar el registro sanitario de tu producto con nosotros como fabricante." },
       { q: "¿Hacen chocolate en tabletas?", a: "En planta propia producimos chocolate y cobertura en bloque o a granel. El temperado, moldeado en tabletas y empaque lo hacemos con plantas aliadas." },
-      { q: "¿Por qué se cobra la muestra?", a: "Porque implica un lote real de planta. El monto se descuenta íntegramente de tu primer pedido." },
     ],
     cta: "Cotizar maquila",
   },
@@ -533,6 +533,7 @@ const en: typeof es = {
       { s: "Recurring volume (over ~100 kg/week)", min: "On quote", time: "On quote", w: "both" },
     ],
     note: "* Indicative lead times in business days from receipt of beans and sample approval. They vary with demand, plant load and season (they may extend during harvest); the final lead time is confirmed with each quote.",
+    sampleNote: "Commercial samples and pilot lots are quoted separately and their cost is borne by the requesting party.",
     equipmentTitle: "Own-plant equipment",
     equipment: [
       { t: "Coffee roaster", v: `${p.coffeeRoasterKgBatch} kg per batch` },
@@ -543,7 +544,7 @@ const en: typeof es = {
     ],
     stepsTitle: "How we work",
     steps: [
-      { t: "Sample", d: "We develop a sample from your beans or ours. It is charged and credited to your first order." },
+      { t: "Sample", d: "We develop a commercial sample or pilot lot from your beans or ours." },
       { t: "Approval", d: "We adjust profile, particle size or recipe until you approve it." },
       { t: "Production", d: "We process the lot, logging every stage and keeping a retained sample." },
       { t: "Delivery", d: "In Ayacucho or shipped to Lima. Branded packaging through partner plants." },
@@ -556,7 +557,6 @@ const en: typeof es = {
       { q: "Can I bring my own beans?", a: "Yes. We receive your coffee or cocoa, weigh it with you and deliver the product with the recorded yield." },
       { q: "Is the plant sanitary-licensed?", a: "Yes. That is what allows you to register your product with the health authority (DIGESA) with us as manufacturer." },
       { q: "Do you make chocolate bars?", a: "Our own plant produces chocolate and couverture in blocks or bulk. Tempering, bar moulding and packaging are done through partner plants." },
-      { q: "Why is the sample charged?", a: "Because it is a real plant run. The full amount is credited to your first order." },
     ],
     cta: "Get a toll-processing quote",
   },
