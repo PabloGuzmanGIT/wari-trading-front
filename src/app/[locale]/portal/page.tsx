@@ -7,7 +7,7 @@ import { translations } from '@/locales/translations';
 import { useAuth } from '@/context/AuthContext';
 import {
   FiUser, FiMail, FiPlus, FiLogOut, FiCheckCircle,
-  FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity, FiBookOpen
+  FiPackage, FiGlobe, FiDatabase, FiAward, FiActivity, FiBookOpen, FiShoppingBag
 } from 'react-icons/fi';
 import { API_BASE_URL } from '@/lib/config';
 import { quoteHref } from '@/locales/pages';
@@ -341,6 +341,9 @@ export default function PortalPage() {
                 </Link>
                 <Link href={`/${locale}/portal/capacitaciones`} className="p-btn-secondary text-sm">
                   <FiBookOpen /> {locale === 'es' ? 'Capacitaciones' : 'Training'}
+                </Link>
+                <Link href={`/${locale}/portal/productos`} className="p-btn-secondary text-sm">
+                  <FiShoppingBag /> {locale === 'es' ? 'Productos' : 'Products'}
                 </Link>
                 <Link href={`/${locale}/dashboard`} className="p-btn-secondary text-sm">
                   <FiActivity /> {locale === 'es' ? 'Dashboard de control' : 'Control dashboard'}

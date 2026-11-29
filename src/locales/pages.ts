@@ -662,6 +662,8 @@ export const pages: Record<Locale, PagesDict> = { es, en, ja };
 
 /** Rutas del sitio (sin prefijo de idioma). */
 export const routes = {
+  products: "/products",
+  shop: "/tienda",
   coffee: "/products/coffee",
   cocoa: "/products/cocoa",
   derivatives: "/products/derivatives",

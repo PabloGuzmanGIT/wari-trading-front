@@ -111,6 +111,8 @@ export const Header: React.FC = () => {
     {
       label: t.products,
       items: [
+        { label: t.shop, href: L(routes.shop) },
+        { label: t.business, href: L(routes.products), exact: true },
         { label: t.coffee, href: L(routes.coffee) },
         { label: t.cocoa, href: L(routes.cocoa) },
         { label: t.derivatives, href: L(routes.derivatives) },

@@ -15,6 +15,7 @@ export const Footer: React.FC = () => {
   const t = translations[locale].footer;
   const nav = translations[locale].nav;
   const siteLinks = [
+    [nav.shop, routes.shop], [nav.business, routes.products],
     [nav.coffee, routes.coffee], [nav.cocoa, routes.cocoa], [nav.derivatives, routes.derivatives],
     [nav.maquila, routes.maquila], [nav.privateLabel, routes.privateLabel], [nav.traceability, routes.traceability], [nav.training, routes.training],
     [nav.origin, routes.origin], [nav.market, routes.market], [nav.about, routes.about], [nav.contact, routes.quote],

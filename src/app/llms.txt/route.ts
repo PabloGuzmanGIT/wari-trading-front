@@ -31,6 +31,8 @@ export function GET() {
     '## Enlaces',
     `- Inicio (ES): ${SITE_URL}/es`,
     `- Home (EN): ${SITE_URL}/en`,
+    `- Tienda (público final, pedido por WhatsApp): ${SITE_URL}/es/tienda`,
+    `- Catálogo para empresas: ${SITE_URL}/es/products`,
     `- Café: ${SITE_URL}/es/products/coffee`,
     `- Cacao: ${SITE_URL}/es/products/cocoa`,
     `- Derivados y café tostado: ${SITE_URL}/es/products/derivatives`,

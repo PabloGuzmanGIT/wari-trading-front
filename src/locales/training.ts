@@ -10,7 +10,8 @@ const es = {
   metaDescription:
     'Cursos presenciales y vivenciales en Ayacucho: cata de café, tostado, del cacao al chocolate, poscosecha, marca y giras de origen VRAEM. También programas in-company para empresas y cooperativas.',
   eyebrow: 'Capacitaciones',
-  title: 'Aprende café y cacao donde se procesan',
+  title: 'Aprende café y cacao',
+  titleAccent: 'donde se procesan',
   subtitle:
     'Talleres presenciales en nuestra planta de Ayacucho y en el origen VRAEM. Práctica real con tostador, línea de cacao y productores. Programas a medida para empresas y cooperativas.',
   ctaCatalog: 'Ver cursos',
@@ -140,7 +141,8 @@ const en: TrainingDict = {
   metaDescription:
     'Hands-on, in-person courses in Ayacucho, Peru: coffee cupping, roasting, bean-to-bar chocolate, post-harvest, branding and VRAEM origin trips. Also in-company programmes for businesses and cooperatives.',
   eyebrow: 'Training',
-  title: 'Learn coffee and cocoa where they are processed',
+  title: 'Learn coffee and cocoa',
+  titleAccent: 'where they are processed',
   subtitle:
     'In-person workshops at our Ayacucho plant and at origin in the VRAEM. Real practice with a roaster, a cocoa line and producers. Tailored programmes for businesses and cooperatives.',
   ctaCatalog: 'See courses',
@@ -267,7 +269,8 @@ const ja: TrainingDict = {
   metaDescription:
     'ペルー・アヤクーチョでの対面・体験型コース:コーヒーのカッピング、焙煎、カカオからチョコレート、収穫後処理、ブランドづくり、VRAEM産地ツアー。企業・協同組合向けの出張研修も。',
   eyebrow: 'トレーニング',
-  title: '加工の現場でコーヒーとカカオを学ぶ',
+  title: '加工の現場で',
+  titleAccent: 'コーヒーとカカオを学ぶ',
   subtitle:
     'アヤクーチョの自社工場とVRAEM産地での対面ワークショップ。焙煎機、カカオライン、生産者との実践。企業・協同組合向けのオーダーメイド研修もご用意しています。',
   ctaCatalog: 'コースを見る',

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { FiCheckCircle } from 'react-icons/fi';
+import { FiCheck, FiCheckCircle, FiChevronDown } from 'react-icons/fi';
+import { TbBuildingCommunity, TbCalendar, TbMail, TbMapPin, TbPhone, TbSchool, TbSend, TbUser, TbUsersGroup } from 'react-icons/tb';
 import { FaWhatsapp } from 'react-icons/fa';
 import type { Locale } from '@/locales/config';
 import { training } from '@/locales/training';
@@ -103,132 +104,153 @@ export function TrainingInterestForm({
 
   if (status === 'success') {
     return (
-      <div id={anchorId} className="scroll-mt-24 mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <FiCheckCircle className="mx-auto mb-3 text-wari-deep" size={40} />
-        <p className="text-lg font-bold text-wari-navy">{kind === 'corporativo' ? t.successCorporate : t.success}</p>
+      <div id={anchorId} className="mx-auto max-w-3xl scroll-mt-28 rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-lg sm:p-12">
+        <FiCheckCircle className="mx-auto mb-4 text-wari-deep" size={48} />
+        <p className="font-body! text-2xl font-bold text-wari-navy">{kind === 'corporativo' ? t.successCorporate : t.success}</p>
       </div>
     );
   }
 
-  const tab = (k: Kind, label: string) => (
-    <button
-      type="button"
-      onClick={() => setKind(k)}
-      aria-pressed={kind === k}
-      className={`flex-1 cursor-pointer rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${
-        kind === k ? 'bg-wari-navy text-white' : 'text-wari-navy hover:bg-slate-100'
-      }`}
-    >
-      {label}
-    </button>
-  );
-
-  const label = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500';
+  const kinds: { k: Kind; label: string; Icon: IconType }[] = [
+    { k: 'individual', label: t.typeIndividual, Icon: TbUser },
+    { k: 'corporativo', label: t.typeCorporate, Icon: TbBuildingCommunity },
+  ];
 
   return (
-    <div id={anchorId} className="scroll-mt-24 mx-auto max-w-2xl">
-      <div className="mb-6 text-center">
-        <h2 className="font-body! text-3xl font-bold tracking-tight text-wari-navy sm:text-4xl">
+    <div id={anchorId} className="mx-auto max-w-3xl scroll-mt-28">
+      <div className="mb-8 text-center">
+        <p className="mb-3 text-sm font-bold uppercase tracking-[0.14em] text-wari-green">{t.eyebrow}</p>
+        <h2 className="font-body! text-balance text-3xl font-bold tracking-tight text-wari-navy sm:text-4xl lg:text-[clamp(2.4rem,3.1vw,3.25rem)] lg:leading-[1.1]">
           {kind === 'corporativo' ? t.formCorporateTitle : t.formTitle}
         </h2>
-        <p className="mt-2 text-slate-600">{t.formSubtitle}</p>
+        <p className="mt-4 text-base leading-relaxed text-slate-700 sm:text-lg">{t.formSubtitle}</p>
       </div>
-      <form onSubmit={submit} className="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        <div className="flex gap-1 rounded-full border border-slate-200 bg-slate-50 p-1">
-          {tab('individual', t.typeIndividual)}
-          {tab('corporativo', t.typeCorporate)}
+
+      <form onSubmit={submit} className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-lg sm:p-8">
+        {/* Selector como las tarjetas de solicitud del formulario del home */}
+        <div className="grid grid-cols-2 gap-3">
+          {kinds.map(({ k, label, Icon }) => {
+            const active = kind === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setKind(k)}
+                aria-pressed={active}
+                className={`relative flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
+                  active ? 'border-wari-deep bg-[#eff7e6]' : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                {active && (
+                  <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-wari-deep text-white">
+                    <FiCheck size={13} />
+                  </span>
+                )}
+                <Icon size={32} strokeWidth={1.5} className="shrink-0 text-wari-deep" />
+                <span className="pr-5 text-sm font-bold leading-tight text-wari-navy">{label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className={editions.length && kind === 'individual' ? '' : 'sm:col-span-2'}>
-            <label className={label} htmlFor="tr-course">{t.fieldCourse}</label>
-            <select id="tr-course" value={course} onChange={(e) => { setCourse(e.target.value); setEdition(''); }} className="form-input">
+        <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', height: 0, overflow: 'hidden' }}>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set('website', e.target.value)} />
+        </div>
+
+        <div className={`grid gap-4 ${editions.length && kind === 'individual' && course === initialCourse ? 'sm:grid-cols-2' : ''}`}>
+          <Field label={t.fieldCourse} icon={TbSchool}>
+            <select value={course} onChange={(e) => { setCourse(e.target.value); setEdition(''); }} className={`${INPUT} cursor-pointer appearance-none pr-10!`}>
               <option value="">{t.courseAny}</option>
               {courses.map((c) => <option key={c.slug} value={c.slug}>{c.titulo}</option>)}
             </select>
-          </div>
+            <FiChevronDown size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-600" />
+          </Field>
           {editions.length > 0 && kind === 'individual' && course === initialCourse && (
-            <div>
-              <label className={label} htmlFor="tr-date">{t.fieldDate}</label>
-              <select id="tr-date" value={edition} onChange={(e) => setEdition(e.target.value)} className="form-input">
+            <Field label={t.fieldDate} icon={TbCalendar}>
+              <select value={edition} onChange={(e) => setEdition(e.target.value)} className={`${INPUT} cursor-pointer appearance-none pr-10!`}>
                 <option value="">{t.dateAny}</option>
                 {editions.map((ed) => <option key={ed.id} value={ed.id}>{formatDate(ed.fecha_inicio, locale)}</option>)}
               </select>
-            </div>
+              <FiChevronDown size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-600" />
+            </Field>
           )}
         </div>
 
-        <div>
-          <label className={label} htmlFor="tr-name">{t.fieldName}</label>
-          <input id="tr-name" required minLength={2} maxLength={120} value={form.nombre} onChange={(e) => set('nombre', e.target.value)} className="form-input" autoComplete="name" />
-        </div>
+        <Field label={`${t.fieldName} *`} icon={TbUser}>
+          <input required minLength={2} maxLength={120} value={form.nombre} onChange={(e) => set('nombre', e.target.value)} className={INPUT} autoComplete="name" />
+        </Field>
 
         {kind === 'corporativo' && (
-          <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
-            <div>
-              <label className={label} htmlFor="tr-company">{t.fieldCompany}</label>
-              <input id="tr-company" required maxLength={140} value={form.empresa} onChange={(e) => set('empresa', e.target.value)} className="form-input" autoComplete="organization" />
-            </div>
-            <div>
-              <label className={label} htmlFor="tr-people">{t.fieldPeople}</label>
-              <input id="tr-people" inputMode="numeric" pattern="[0-9]*" maxLength={4} value={form.n_personas} onChange={(e) => set('n_personas', e.target.value.replace(/\D/g, ''))} className="form-input" />
-            </div>
+          <div className="grid gap-4 sm:grid-cols-[1.45fr_1fr]">
+            <Field label={`${t.fieldCompany} *`} icon={TbBuildingCommunity}>
+              <input required maxLength={140} value={form.empresa} onChange={(e) => set('empresa', e.target.value)} className={INPUT} autoComplete="organization" />
+            </Field>
+            <Field label={t.fieldPeople} icon={TbUsersGroup}>
+              <input inputMode="numeric" pattern="[0-9]*" maxLength={4} value={form.n_personas} onChange={(e) => set('n_personas', e.target.value.replace(/\D/g, ''))} className={INPUT} />
+            </Field>
           </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={label} htmlFor="tr-email">{t.fieldEmail}</label>
-            <input id="tr-email" type="email" maxLength={160} value={form.email} onChange={(e) => set('email', e.target.value)} className="form-input" autoComplete="email" />
-          </div>
-          <div>
-            <label className={label} htmlFor="tr-wa">{t.fieldWhatsapp}</label>
-            <input id="tr-wa" type="tel" maxLength={30} value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} className="form-input" autoComplete="tel" />
-          </div>
-          <p className={`-mt-2 text-xs sm:col-span-2 ${status === 'contact' ? 'font-semibold text-red-600' : 'text-slate-400'}`}>
-            {status === 'contact' ? t.needContact : t.contactHint}
-          </p>
+          <Field label={t.fieldEmail} icon={TbMail}>
+            <input type="email" maxLength={160} value={form.email} onChange={(e) => set('email', e.target.value)} className={INPUT} autoComplete="email" />
+          </Field>
+          <Field label={t.fieldWhatsapp} icon={TbPhone}>
+            <input type="tel" maxLength={30} value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} className={INPUT} autoComplete="tel" placeholder="+51 9..." />
+          </Field>
         </div>
+        <p role={status === 'contact' ? 'alert' : undefined} className={`-mt-2 text-xs ${status === 'contact' ? 'font-semibold text-red-600' : 'text-slate-500'}`}>
+          {status === 'contact' ? t.needContact : t.contactHint}
+        </p>
 
-        <div>
-          <label className={label} htmlFor="tr-city">{t.fieldCity}</label>
-          <input id="tr-city" maxLength={80} value={form.ciudad} onChange={(e) => set('ciudad', e.target.value)} className="form-input" autoComplete="address-level2" />
-        </div>
+        <Field label={t.fieldCity} icon={TbMapPin}>
+          <input maxLength={80} value={form.ciudad} onChange={(e) => set('ciudad', e.target.value)} className={INPUT} autoComplete="address-level2" />
+        </Field>
 
-        <div>
-          <label className={label} htmlFor="tr-msg">{t.fieldMessage}</label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-bold text-wari-navy">{t.fieldMessage}</span>
           <textarea
-            id="tr-msg"
             rows={3}
             maxLength={2000}
             value={form.mensaje}
             onChange={(e) => set('mensaje', e.target.value)}
             placeholder={kind === 'corporativo' ? t.messagePlaceholderCorporate : undefined}
-            className="form-input"
+            className="form-input text-sm"
           />
-        </div>
-
-        {/* Trampa antispam: invisible para personas. */}
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set('website', e.target.value)} className="hidden" aria-hidden="true" />
+        </label>
 
         <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-slate-600">
           <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#559e32]" />
           <span>{t.privacy}</span>
         </label>
 
-        {status === 'error' && <p className="text-sm font-semibold text-red-600">{t.error}</p>}
+        <button type="submit" disabled={status === 'submitting'} className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-wari-deep px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-[#0e5a0c] disabled:opacity-70">
+          <TbSend size={24} strokeWidth={1.6} />
+          {status === 'submitting' ? t.submitting : t.submit}
+        </button>
+        {status === 'error' && <p role="alert" className="text-center text-sm font-semibold text-red-600">{t.error}</p>}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="submit" disabled={status === 'submitting'} className="btn-primary cursor-pointer justify-center disabled:opacity-60">
-            {status === 'submitting' ? t.submitting : t.submit}
-          </button>
-          {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-wari-deep no-underline hover:underline">
-              <FaWhatsapp size={18} /> {t.whatsappCta}
-            </a>
-          )}
-        </div>
+        {wa && (
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 pt-1 text-[15px] font-semibold text-wari-deep no-underline hover:underline">
+            <FaWhatsapp size={20} /> {t.whatsappCta}
+          </a>
+        )}
       </form>
     </div>
   );
 }
+
+type IconType = React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
+
+const INPUT = 'form-input pl-11! text-sm';
+
+/** Campo con etiqueta navy e ícono, igual que el formulario del home (ContactForm). */
+const Field: React.FC<{ label: string; icon: IconType; children: React.ReactNode }> = ({ label, icon: Icon, children }) => (
+  <label className="block">
+    <span className="mb-1.5 block text-sm font-bold text-wari-navy">{label}</span>
+    <span className="relative block">
+      <Icon size={20} strokeWidth={1.5} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-500" />
+      {children}
+    </span>
+  </label>
+);

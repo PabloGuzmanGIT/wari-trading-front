@@ -3,10 +3,11 @@ import { API_INTERNAL_URL, SITE_URL } from '@/lib/config';
 import { INDEXABLE_LOCALES } from '@/locales/config';
 import { languageAlternates } from '@/lib/seo';
 import { getCourses } from '@/lib/training';
+import { getCatalog, productPath } from '@/lib/catalog';
 
 // /ja entra solo cuando JA_INDEXABLE=true (tras la revisión nativa).
 const STATIC_ROUTES = [
-  '', '/products/coffee', '/products/cocoa', '/products/derivatives',
+  '', '/products', '/tienda',
   '/maquila', '/private-label', '/traceability', '/training', '/origin', '/about', '/quote', '/blog',
 ] as const;
 
@@ -53,6 +54,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: post.date,
         changeFrequency: 'monthly',
         priority: 0.6,
+      });
+    }
+  }
+
+  // Fichas del catálogo (CMS): /products/<slug> (empresas) y /tienda/<slug> (público final).
+  const products = await getCatalog('es');
+  for (const p of products) {
+    const route = productPath(p);
+    for (const locale of INDEXABLE_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}/${locale}${route}`,
+        ...(p.updated_at ? { lastModified: p.updated_at } : {}),
+        changeFrequency: 'weekly',
+        priority: p.linea === 'corporativo' ? 0.9 : 0.8,
+        alternates: { languages: languageAlternates(route) },
       });
     }
   }

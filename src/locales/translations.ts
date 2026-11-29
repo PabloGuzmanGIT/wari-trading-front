@@ -9,6 +9,8 @@ const base = {
     nav: {
       home: "Inicio",
       products: "Productos",
+      shop: "Tienda",
+      business: "Para empresas",
       coffee: "Café pergamino y de exportación",
       cocoa: "Cacao en grano",
       derivatives: "Derivados y café tostado",
@@ -304,6 +306,8 @@ const base = {
     nav: {
       home: "Home",
       products: "Products",
+      shop: "Shop",
+      business: "For business",
       coffee: "Parchment and export coffee",
       cocoa: "Cocoa beans",
       derivatives: "Derivatives and roasted coffee",

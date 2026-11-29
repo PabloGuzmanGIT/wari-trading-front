@@ -18,6 +18,8 @@ export function jaTranslations(en: Dictionary): Dictionary {
     nav: {
       home: "ホーム",
       products: "製品",
+      shop: "ショップ",
+      business: "法人向け",
       coffee: "パーチメント・輸出用コーヒー",
       cocoa: "カカオ豆",
       derivatives: "カカオ加工品・焙煎コーヒー",
