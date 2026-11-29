@@ -196,7 +196,7 @@ export const ja: PagesDict = {
     partner: "提携工場",
     both: "自社＋提携",
     rows: [
-      { s: "サンプル・製品開発", min: "1–5 kg（有償、初回注文から差し引き）", time: "3–5 営業日", w: "own" },
+      { s: "商業サンプル・パイロットロット", min: "1–5 kg", time: "3–5 営業日", w: "own" },
       { s: "コーヒー焙煎", min: `${p.coffeeRoasterKgBatch} kg`, time: "3–5 営業日", w: "own" },
       { s: "カカオ焙煎", min: `${p.cocoaRoasterKgBatch} kg`, time: "3–5 営業日", w: "own" },
       { s: "脱殻・ニブ", min: `${p.winnowerKgBatch} kg`, time: "3–5 営業日", w: "own" },
@@ -276,8 +276,8 @@ export const ja: PagesDict = {
     pointsLabel: "集荷拠点",
     howTitle: "買付の方法",
     how: [
-      { t: "日次価格", d: "国際相場と為替レートをもとに、毎朝価格を更新します。" },
-      { t: "現金払い", d: "集荷拠点でその場で精算します。" },
+      { t: "競争力のある価格", d: "国際相場と為替レートに基づく参考価格です。" },
+      { t: "透明な買付条件", d: "重量・品質・価格・支払条件を、買付の確定前に明確にします。" },
       { t: "検定済みはかり", d: "すべての取引で正味重量を確認します。" },
       { t: "長期的な関係", d: `${company.familyInTradeSince}年から続く、産地での家族の経験。` },
     ],

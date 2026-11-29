@@ -203,7 +203,7 @@ const es = {
     partner: "Plantas aliadas",
     both: "Propia + aliadas",
     rows: [
-      { s: "Muestra o desarrollo de producto", min: "1–5 kg (cobrada y descontable del primer pedido)", time: "3–5 días hábiles", w: "own" },
+      { s: "Muestras comerciales y lotes piloto", min: "1–5 kg", time: "3–5 días hábiles", w: "own" },
       { s: "Tostado de café", min: `${p.coffeeRoasterKgBatch} kg`, time: "3–5 días hábiles", w: "own" },
       { s: "Tostado de cacao", min: `${p.cocoaRoasterKgBatch} kg`, time: "3–5 días hábiles", w: "own" },
       { s: "Descascarillado y nibs", min: `${p.winnowerKgBatch} kg`, time: "3–5 días hábiles", w: "own" },
@@ -283,8 +283,8 @@ const es = {
     pointsLabel: "puntos de acopio",
     howTitle: "Cómo compramos",
     how: [
-      { t: "Precio del día", d: "Precio actualizado cada mañana según cotización internacional y tipo de cambio." },
-      { t: "Pago al contado", d: "Liquidación en el punto de acopio." },
+      { t: "Precios competitivos", d: "Precio de referencia según la cotización internacional y el tipo de cambio." },
+      { t: "Condiciones de compra transparentes", d: "Peso, calidad, precio y forma de pago claros antes de cerrar la compra." },
       { t: "Balanza certificada", d: "Peso neto verificado en cada operación." },
       { t: "Relación de largo plazo", d: `Experiencia familiar en el valle desde ${company.familyInTradeSince}.` },
     ],
@@ -521,7 +521,7 @@ const en: typeof es = {
     partner: "Partner plants",
     both: "Own + partners",
     rows: [
-      { s: "Sample or product development", min: "1–5 kg (charged, credited to first order)", time: "3–5 business days", w: "own" },
+      { s: "Commercial samples and pilot lots", min: "1–5 kg", time: "3–5 business days", w: "own" },
       { s: "Coffee roasting", min: `${p.coffeeRoasterKgBatch} kg`, time: "3–5 business days", w: "own" },
       { s: "Cocoa roasting", min: `${p.cocoaRoasterKgBatch} kg`, time: "3–5 business days", w: "own" },
       { s: "Winnowing and nibs", min: `${p.winnowerKgBatch} kg`, time: "3–5 business days", w: "own" },
@@ -601,8 +601,8 @@ const en: typeof es = {
     pointsLabel: "buying points",
     howTitle: "How we buy",
     how: [
-      { t: "Daily price", d: "Price updated every morning from the international quote and exchange rate." },
-      { t: "Cash payment", d: "Settled at the buying point." },
+      { t: "Competitive prices", d: "Reference price based on the international quote and the exchange rate." },
+      { t: "Transparent buying terms", d: "Weight, quality, price and payment terms made clear before closing the purchase." },
       { t: "Certified scale", d: "Net weight verified in every transaction." },
       { t: "Long-term relationships", d: `Family experience in the valley since ${company.familyInTradeSince}.` },
     ],
