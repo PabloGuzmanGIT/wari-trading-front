@@ -14,7 +14,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = toLocale((await params).locale);
   const t = pages[locale].maquila;
-  return pageMetadata(locale, routes.maquila, t.title, t.subtitle);
+  return pageMetadata(locale, routes.maquila, t.metaTitle, t.metaDescription);
 }
 
 export default async function MaquilaPage({ params }: Props) {
@@ -41,6 +41,13 @@ export default async function MaquilaPage({ params }: Props) {
           <SanitarySeal label={t.seal} dark />
         </div>
       </PageHeader>
+
+      {/* Respuesta directa: el párrafo que buscadores e IA pueden citar tal cual. */}
+      <section className="bg-white pt-12 lg:pt-16">
+        <div className="container max-w-4xl">
+          <p className="text-lg leading-relaxed text-slate-700">{t.summary}</p>
+        </div>
+      </section>
 
       {/* Servicios, mínimos y plazos */}
       <section className="section-padding bg-white">
@@ -129,6 +136,21 @@ export default async function MaquilaPage({ params }: Props) {
                 <p className="px-6 pb-5 text-sm text-slate-600 leading-relaxed">{f.a}</p>
               </details>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Enlace interno a marca propia */}
+      <section className="bg-white pb-14 lg:pb-20">
+        <div className="container max-w-3xl">
+          <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-body! text-lg font-bold text-slate-900">{t.relatedTitle}</h2>
+              <p className="text-sm text-slate-500">{t.relatedBody}</p>
+            </div>
+            <Link href={`/${locale}${routes.privateLabel}`} className="inline-flex shrink-0 items-center gap-2 font-semibold text-wari-navy no-underline hover:text-wari-green-hover">
+              {t.relatedCta} <FiArrowRight />
+            </Link>
           </div>
         </div>
       </section>

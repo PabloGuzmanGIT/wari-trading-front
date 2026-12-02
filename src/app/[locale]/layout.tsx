@@ -4,6 +4,7 @@ import "../globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { PwaRegister } from "@/components/PwaRegister";
 import { Analytics } from "@/components/Analytics";
+import { GTM_ID } from "@/lib/analytics";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PriceTicker } from "@/components/PriceTicker";
@@ -65,12 +66,16 @@ const KEYWORDS = {
     "maquila de café Perú", "maquila de cacao Perú", "servicio de tostado por encargo",
     "licor de cacao por encargo", "chocolate marca blanca Perú", "marca privada café",
     "café y cacao Ayacucho", "exportación café verde Perú", "trazabilidad EUDR cooperativas",
+    "maquila de licor de cacao", "tostado de cacao por encargo", "fabricante de chocolate para marcas",
+    "café marca propia Perú",
   ],
   en: [
     "Peru parchment coffee", "buy green coffee VRAEM", "Peruvian coffee supplier",
     "CCN-51 cocoa Peru", "bulk cocoa Peru supplier", "cocoa beans Peru FOB Callao",
     "toll roasting Peru", "cocoa toll processing Peru", "private label chocolate Peru",
     "cocoa liquor supplier Peru", "VRAEM coffee and cocoa", "EUDR traceability Peru",
+    "private label coffee Peru", "white label cocoa products", "cocoa liquor toll manufacturing",
+    "small batch cocoa roasting service", "contract coffee roasting Peru", "cocoa nibs supplier Peru",
   ],
   ja: [
     "ペルー コーヒー 生豆", "ペルー産 カカオ豆", "カカオ豆 輸入 ペルー", "生豆 卸 ペルー",
@@ -171,7 +176,7 @@ export default async function LocaleLayout({
     areaServed: ["PE", "Worldwide"],
     knowsAbout: [
       "parchment coffee", "green coffee sourcing", "CCN-51 cocoa", "cocoa trading",
-      "coffee toll processing", "cocoa toll processing", "cocoa liquor", "private label chocolate", "EUDR compliance", "VRAEM", "Peru agricultural exports",
+      "coffee toll processing", "cocoa toll processing", "cocoa liquor", "cocoa nibs", "couverture", "private label chocolate", "private label coffee", "EUDR compliance", "VRAEM", "Peru agricultural exports",
     ],
     ...(sameAs.length ? { sameAs } : {}),
   };
@@ -240,7 +245,7 @@ export default async function LocaleLayout({
         ? "Tostado de café y cacao, nibs, licor, pasta y chocolate por encargo; pilado, polvo y empaque con plantas aliadas"
         : "Toll roasting of coffee and cocoa, nibs, liquor, paste and chocolate; hulling, powder and packaging via partner plants",
     provider: { "@id": `${SITE_URL}/#organization` },
-    areaServed: "PE",
+    areaServed: ["PE", "Worldwide"],
     url: `${SITE_URL}/${locale}/maquila`,
     description:
       locale === "es"
@@ -253,6 +258,17 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${outfit.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#fbfbfa] text-[#14181a]">
+        {GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        )}
         <AuthProvider>
           <PwaRegister />
           <Analytics locale={locale} />
